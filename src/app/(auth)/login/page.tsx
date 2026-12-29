@@ -74,7 +74,12 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="text-center text-sm text-slate-400 mt-4">
+        <p className="text-center text-sm mt-4">
+          <Link href="/password-dimenticata" className="text-accent-400 hover:text-accent-300">
+            Password dimenticata?
+          </Link>
+        </p>
+        <p className="text-center text-sm text-slate-400 mt-2">
           Non hai un account?{' '}
           <Link href="/register" className="text-accent-400 hover:text-accent-300">
             Richiedi l&apos;accesso
