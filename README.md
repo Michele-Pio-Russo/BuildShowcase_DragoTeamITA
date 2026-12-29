@@ -4,7 +4,7 @@ A private, role-based web app for collecting, organizing and sharing
 Warframe builds (frames, weapons, companions) inside a gaming clan.
 Built for the Drago Team ITA community.
 
-**Live demo:** <link Vercel>  
+**Live demo:** https://build-showcase-drago-team-ita.vercel.app  
 **Italian version:** [README.it.md](README.it.md)
 
 ## Why it exists
