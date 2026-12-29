@@ -7,6 +7,7 @@ import MarkdownText from '@/components/ui/MarkdownText';
 import FavoriteButton from '@/components/build/FavoriteButton';
 import CommentSection from '@/components/comments/CommentSection';
 import DeleteLoadoutButton from '@/components/loadout/DeleteLoadoutButton';
+import { authorName } from '@/lib/author';
 
 const slotLabels: Record<WeaponSlot, string> = {
   primaria: 'Arma primaria',
@@ -83,7 +84,7 @@ export default async function LoadoutDetailPage({ params }: { params: { id: stri
         <div>
           <span className="text-sm text-gold-400">Loadout completo</span>
           <h1 className="text-2xl md:text-3xl font-semibold text-slate-100 mt-1">{loadout.title}</h1>
-          <p className="text-slate-400 text-sm mt-1">{loadout.author?.username}</p>
+          <p className="text-slate-400 text-sm mt-1">{authorName(loadout.author_id, loadout.author)}</p>
         </div>
         <div className="flex items-center gap-2">
           <FavoriteButton

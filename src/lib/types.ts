@@ -77,7 +77,8 @@ export interface Build {
   category_id: string;
   item_name: string;
   image_url: string | null;
-  author_id: string;
+  /** null: la persona ha eliminato il proprio account */
+  author_id: string | null;
   status: BuildStatus;
   description_md: string;
   playstyle_md: string;
@@ -120,7 +121,7 @@ export interface Comment {
 export interface BuildHistoryEntry {
   id: string;
   build_id: string;
-  editor_id: string;
+  editor_id: string | null;
   changed_at: string;
   diff_summary: string | null;
   editor?: Profile;
@@ -141,7 +142,8 @@ export interface LoadoutWeapon {
 export interface Loadout {
   id: string;
   title: string;
-  author_id: string;
+  /** null: la persona ha eliminato il proprio account */
+  author_id: string | null;
   status: BuildStatus;
   image_url: string | null;
   notes_md: string;

@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import type { Build, Category, Tag } from '@/lib/types';
 import { CATEGORY_LABELS } from '@/lib/types';
 import BuildCard from './BuildCard';
+import { authorName } from '@/lib/author';
 
 type ViewMode = 'griglia' | 'lista' | 'tabella';
 export type SortMode = 'recenti' | 'popolari' | 'salvate' | 'alfabetico';
@@ -102,7 +103,7 @@ export default function BuildExplorer({
     return builds.filter(
       (b) =>
         (!tagFilter || b.tags?.some((t) => t.nome === tagFilter)) &&
-        (!author || b.author?.username.toLowerCase().includes(author))
+        (!author || authorName(b.author_id, b.author).toLowerCase().includes(author))
     );
   }, [builds, tagFilter, authorFilter]);
 
@@ -201,7 +202,7 @@ export default function BuildExplorer({
                   {CATEGORY_LABELS[b.category?.slug ?? ''] ?? ''} · {b.item_name}
                 </p>
               </div>
-              <span className="text-xs text-slate-500 shrink-0">{b.author?.username}</span>
+              <span className="text-xs text-slate-500 shrink-0">{authorName(b.author_id, b.author)}</span>
               <span className="text-xs text-slate-500 shrink-0">★ {b.saves_count}</span>
               {favoriteIds.has(b.id) && <span className="text-gold-400 shrink-0">★</span>}
             </Link>
@@ -230,7 +231,7 @@ export default function BuildExplorer({
                   <td className="px-4 py-2 text-slate-400">
                     {CATEGORY_LABELS[b.category?.slug ?? ''] ?? ''}
                   </td>
-                  <td className="px-4 py-2 text-slate-400">{b.author?.username}</td>
+                  <td className="px-4 py-2 text-slate-400">{authorName(b.author_id, b.author)}</td>
                   <td className="px-4 py-2 text-slate-400">
                     {new Date(b.updated_at).toLocaleDateString('it-IT')}
                   </td>

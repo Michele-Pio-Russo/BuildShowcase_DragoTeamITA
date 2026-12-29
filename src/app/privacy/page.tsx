@@ -101,22 +101,27 @@ export default function PrivacyPage() {
 
       <Section title="Per quanto tempo">
         <p>
-          I dati restano finché l&apos;account esiste. Un account rimosso non può più accedere, ma i
-          suoi dati non vengono cancellati automaticamente; anche le immagini di build eliminate
-          possono restare in archivio. Se chiedi la cancellazione, la eseguiamo entro 30 giorni.
+          I dati restano finché l&apos;account esiste. Se elimini il tuo account, la cancellazione è
+          immediata; se la chiedi via email, la eseguiamo entro 30 giorni. Un account rimosso da un
+          admin non può più accedere, ma i suoi dati non vengono cancellati automaticamente. Le
+          immagini di build eliminate possono restare in archivio.
         </p>
       </Section>
 
       <Section title="I tuoi diritti">
         <p>
           Puoi chiedere di vedere, correggere, ricevere o cancellare i tuoi dati, e opporti al loro
-          uso. Dal sito non si può eliminare il proprio account da soli: scrivi a{' '}
+          uso. Puoi eliminare il tuo account da solo nella pagina{' '}
+          <Link href="/account" className="text-accent-400 hover:text-accent-300">
+            Account
+          </Link>
+          ; per il resto, o se non riesci ad accedere, scrivi a{' '}
           <a href="mailto:dragoteamita@gmail.com" className="text-accent-400 hover:text-accent-300">
             dragoteamita@gmail.com
           </a>.
-          Rispondiamo entro un mese. Quando un account viene cancellato, le sue build restano
-          nell&apos;archivio con il nome sostituito da «utente rimosso» e i suoi commenti vengono
-          eliminati. Puoi anche presentare reclamo al Garante per la protezione dei dati personali.
+          Rispondiamo entro un mese. Quando un account viene cancellato, le build e i loadout
+          pubblicati restano nell&apos;archivio con il nome sostituito da «utente rimosso»; commenti,
+          preferiti e bozze vengono eliminati. Puoi anche presentare reclamo al Garante per la protezione dei dati personali.
         </p>
       </Section>
 

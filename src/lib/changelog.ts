@@ -10,6 +10,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.3.0',
+    date: '2026-12-29',
+    changes: [
+      'Nuova pagina Account, da cui puoi eliminare il tuo account da solo.',
+      'Le build e i loadout di chi elimina il proprio account restano, con autore «utente rimosso».',
+      'I loadout non risultano più aggiornati quando qualcuno li salva tra i preferiti.',
+    ],
+  },
+  {
     version: '1.2.0',
     date: '2026-12-29',
     changes: [

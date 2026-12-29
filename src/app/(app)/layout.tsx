@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import Sidebar from '@/components/layout/Sidebar';
 import MobileNav from '@/components/layout/MobileNav';
@@ -54,6 +55,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <p className="text-sm text-slate-400">
             Il tuo accesso è in attesa di approvazione da parte dell&apos;Admin del clan.
           </p>
+          <Link href="/account" className="text-sm text-accent-400 hover:text-accent-300 inline-block mt-4">
+            Il tuo account
+          </Link>
         </div>
       </div>
     );
@@ -67,6 +71,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <p className="text-sm text-slate-400">
             Contatta l&apos;Admin del clan per maggiori informazioni.
           </p>
+          <Link href="/account" className="text-sm text-accent-400 hover:text-accent-300 inline-block mt-4">
+            Il tuo account
+          </Link>
         </div>
       </div>
     );

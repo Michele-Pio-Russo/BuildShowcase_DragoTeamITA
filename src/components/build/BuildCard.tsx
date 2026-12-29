@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Build } from '@/lib/types';
 import { CATEGORY_LABELS } from '@/lib/types';
+import { authorName } from '@/lib/author';
 
 export default function BuildCard({ build, fromCategory }: { build: Build; fromCategory?: string }) {
   const categorySlug = build.category?.slug ?? '';
@@ -43,7 +44,7 @@ export default function BuildCard({ build, fromCategory }: { build: Build; fromC
           </div>
         )}
         <div className="flex items-center justify-between mt-3 pt-2 border-t border-base-700 text-xs text-slate-500">
-          <span className="truncate">{build.author?.username ?? '—'}</span>
+          <span className="truncate">{authorName(build.author_id, build.author)}</span>
           <span className="flex items-center gap-1 shrink-0">★ {build.saves_count}</span>
         </div>
       </div>

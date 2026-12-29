@@ -10,6 +10,9 @@ export default function Footer({ isAdmin }: { isAdmin: boolean }) {
       <Link href="/privacy" className="hover:text-slate-300">
         Privacy
       </Link>
+      <Link href="/account" className="hover:text-slate-300">
+        Account
+      </Link>
       {/* su mobile la barra laterale non c'è */}
       {isAdmin && (
         <>

@@ -10,6 +10,7 @@ import CommentSection from '@/components/comments/CommentSection';
 import { preserveLineBreaks } from '@/lib/markdown';
 import MarkdownText from '@/components/ui/MarkdownText';
 import RailjackSection from '@/components/build/RailjackSection';
+import { authorName } from '@/lib/author';
 
 export default async function BuildDetailPage({ params }: { params: { id: string } }) {
   const supabase = createClient();
@@ -121,7 +122,7 @@ export default async function BuildDetailPage({ params }: { params: { id: string
 
       {/* Proprietà */}
       <div className="card p-4 my-5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
-        <Prop label="Autore" value={build.author?.username ?? '—'} />
+        <Prop label="Autore" value={authorName(build.author_id, build.author)} />
         <Prop label="Stato" value={build.status === 'pubblicata' ? 'Pubblicata' : 'Bozza'} />
         <Prop label="Creata" value={new Date(build.created_at).toLocaleDateString('it-IT')} />
         <Prop label="Aggiornata" value={new Date(build.updated_at).toLocaleDateString('it-IT')} />
@@ -245,7 +246,7 @@ export default async function BuildDetailPage({ params }: { params: { id: string
           <div className="card divide-y divide-base-700">
             {(history as BuildHistoryEntry[]).map((h) => (
               <div key={h.id} className="px-4 py-2 text-sm flex justify-between">
-                <span className="text-slate-300">{h.editor?.username}</span>
+                <span className="text-slate-300">{authorName(h.editor_id, h.editor)}</span>
                 <span className="text-slate-500">
                   {new Date(h.changed_at).toLocaleString('it-IT')}
                 </span>

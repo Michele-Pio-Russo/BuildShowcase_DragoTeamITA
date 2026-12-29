@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Loadout } from '@/lib/types';
+import { authorName } from '@/lib/author';
 
 export default function LoadoutCard({ loadout }: { loadout: Loadout }) {
   const warframeName = loadout.warframe_build?.title ?? loadout.warframe_item_name ?? '—';
@@ -35,7 +36,7 @@ export default function LoadoutCard({ loadout }: { loadout: Loadout }) {
           <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">Companion: {companionName}</p>
         )}
         <div className="flex items-center justify-between mt-3 pt-2 border-t border-base-700 text-xs text-slate-500">
-          <span className="truncate">{loadout.author?.username ?? '—'}</span>
+          <span className="truncate">{authorName(loadout.author_id, loadout.author)}</span>
           <span className="shrink-0 ml-2">★ {loadout.saves_count ?? 0}</span>
         </div>
       </div>
