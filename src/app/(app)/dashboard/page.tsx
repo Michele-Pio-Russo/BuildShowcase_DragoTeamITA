@@ -6,27 +6,39 @@ import type { Build } from '@/lib/types';
 export default async function DashboardPage() {
   const supabase = createClient();
 
-  const [{ count: totalBuilds }, { data: recentBuilds }, { data: popularBuilds }, { data: recentComments }] =
-    await Promise.all([
-      supabase.from('builds').select('*', { count: 'exact', head: true }).eq('status', 'pubblicata'),
-      supabase
-        .from('builds')
-        .select('*, category:categories(*), author:profiles!builds_author_id_fkey(*)')
-        .eq('status', 'pubblicata')
-        .order('created_at', { ascending: false })
-        .limit(4),
-      supabase
-        .from('builds')
-        .select('*, category:categories(*), author:profiles!builds_author_id_fkey(*)')
-        .eq('status', 'pubblicata')
-        .order('saves_count', { ascending: false })
-        .limit(4),
-      supabase
-        .from('comments')
-        .select('*, author:profiles!comments_author_id_fkey(*), build:builds(id, title)')
-        .order('created_at', { ascending: false })
-        .limit(5),
-    ]);
+  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+
+  const [
+    { count: totalBuilds },
+    { count: lastWeekBuilds },
+    { data: recentBuilds },
+    { data: popularBuilds },
+    { data: recentComments },
+  ] = await Promise.all([
+    supabase.from('builds').select('*', { count: 'exact', head: true }).eq('status', 'pubblicata'),
+    supabase
+      .from('builds')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'pubblicata')
+      .gte('created_at', sevenDaysAgo),
+    supabase
+      .from('builds')
+      .select('*, category:categories(*), author:profiles!builds_author_id_fkey(*)')
+      .eq('status', 'pubblicata')
+      .order('created_at', { ascending: false })
+      .limit(4),
+    supabase
+      .from('builds')
+      .select('*, category:categories(*), author:profiles!builds_author_id_fkey(*)')
+      .eq('status', 'pubblicata')
+      .order('saves_count', { ascending: false })
+      .limit(4),
+    supabase
+      .from('comments')
+      .select('*, author:profiles!comments_author_id_fkey(*), build:builds(id, title)')
+      .order('created_at', { ascending: false })
+      .limit(5),
+  ]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 md:px-8 py-6 md:py-8">
@@ -35,7 +47,7 @@ export default async function DashboardPage() {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
         <StatCard label="Build pubblicate" value={totalBuilds ?? 0} />
-        <StatCard label="Recenti (7gg)" value={recentBuilds?.length ?? 0} />
+        <StatCard label="Recenti (7gg)" value={lastWeekBuilds ?? 0} />
         <QuickLink href="/build" label="Cerca build" icon="⌕" />
         <QuickLink href="/preferiti" label="Preferiti" icon="★" />
       </div>
@@ -56,7 +68,7 @@ export default async function DashboardPage() {
       <section className="mb-8">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-medium text-slate-100">Build più popolari</h2>
-          <Link href="/build?ordine=popolari" className="text-sm text-accent-400 hover:text-accent-300">
+          <Link href="/build?ordine=salvate" className="text-sm text-accent-400 hover:text-accent-300">
             Vedi tutte
           </Link>
         </div>

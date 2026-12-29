@@ -8,9 +8,15 @@ import { CATEGORY_LABELS } from '@/lib/types';
 import BuildCard from './BuildCard';
 
 type ViewMode = 'griglia' | 'lista' | 'tabella';
-type SortMode = 'recenti' | 'popolari' | 'salvate' | 'alfabetico';
+export type SortMode = 'recenti' | 'popolari' | 'salvate' | 'alfabetico';
 
-export default function BuildExplorer({ fixedCategorySlug }: { fixedCategorySlug?: string }) {
+export default function BuildExplorer({
+  fixedCategorySlug,
+  initialSort = 'recenti',
+}: {
+  fixedCategorySlug?: string;
+  initialSort?: SortMode;
+}) {
   const supabase = createClient();
   const [builds, setBuilds] = useState<Build[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -21,7 +27,7 @@ export default function BuildExplorer({ fixedCategorySlug }: { fixedCategorySlug
   const [categoryFilter, setCategoryFilter] = useState<string>(fixedCategorySlug ?? '');
   const [tagFilter, setTagFilter] = useState<string>('');
   const [authorFilter, setAuthorFilter] = useState<string>('');
-  const [sort, setSort] = useState<SortMode>('recenti');
+  const [sort, setSort] = useState<SortMode>(initialSort);
   const [view, setView] = useState<ViewMode>('griglia');
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
 
@@ -72,16 +78,10 @@ export default function BuildExplorer({ fixedCategorySlug }: { fixedCategorySlug
       }
 
       const { data } = await query.limit(60);
-      let result = ((data as any[]) ?? []).map((b) => ({
+      const result = ((data as any[]) ?? []).map((b) => ({
         ...b,
         tags: (b.build_tags ?? []).map((bt: any) => bt.tag).filter(Boolean),
       })) as Build[];
-
-      if (authorFilter.trim()) {
-        result = result.filter((b) =>
-          b.author?.username.toLowerCase().includes(authorFilter.toLowerCase())
-        );
-      }
 
       if (user) {
         const { data: favs } = await supabase
@@ -96,10 +96,15 @@ export default function BuildExplorer({ fixedCategorySlug }: { fixedCategorySlug
     })();
   }, [search, categoryFilter, sort, categories]);
 
-  const filteredByTag = useMemo(() => {
-    if (!tagFilter) return builds;
-    return builds.filter((b) => b.tags?.some((t) => t.nome === tagFilter));
-  }, [builds, tagFilter]);
+  // Tag e autore si filtrano sui risultati già caricati: nessuna nuova query mentre si scrive.
+  const filteredBuilds = useMemo(() => {
+    const author = authorFilter.trim().toLowerCase();
+    return builds.filter(
+      (b) =>
+        (!tagFilter || b.tags?.some((t) => t.nome === tagFilter)) &&
+        (!author || b.author?.username.toLowerCase().includes(author))
+    );
+  }, [builds, tagFilter, authorFilter]);
 
   return (
     <div>
@@ -172,19 +177,19 @@ export default function BuildExplorer({ fixedCategorySlug }: { fixedCategorySlug
 
       {loading ? (
         <p className="text-sm text-slate-500 py-10 text-center">Caricamento…</p>
-      ) : filteredByTag.length === 0 ? (
+      ) : filteredBuilds.length === 0 ? (
         <p className="text-sm text-slate-500 py-10 text-center border border-dashed border-base-600 rounded-xl">
           Nessuna build trovata con questi filtri.
         </p>
       ) : view === 'griglia' ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {filteredByTag.map((b) => (
+          {filteredBuilds.map((b) => (
             <BuildCard key={b.id} build={b} fromCategory={fixedCategorySlug} />
           ))}
         </div>
       ) : view === 'lista' ? (
         <div className="space-y-2">
-          {filteredByTag.map((b) => (
+          {filteredBuilds.map((b) => (
             <Link
               key={b.id}
               href={`/build/${b.id}`}
@@ -215,7 +220,7 @@ export default function BuildExplorer({ fixedCategorySlug }: { fixedCategorySlug
               </tr>
             </thead>
             <tbody className="divide-y divide-base-700">
-              {filteredByTag.map((b) => (
+              {filteredBuilds.map((b) => (
                 <tr
                   key={b.id}
                   className="hover:bg-base-700/40 cursor-pointer"
