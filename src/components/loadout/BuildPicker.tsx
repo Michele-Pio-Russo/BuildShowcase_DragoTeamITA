@@ -23,9 +23,10 @@ export default function BuildPicker({
   useEffect(() => {
     if (!open) return;
     (async () => {
+      // !inner: senza, il limite di 8 varrebbe su tutte le categorie e quelle con poche build sparirebbero
       let q = supabase
         .from('builds')
-        .select('*, category:categories(*)')
+        .select('*, category:categories!inner(*)')
         .eq('status', 'pubblicata')
         .eq('category.slug', categorySlug)
         .limit(8);
@@ -33,9 +34,7 @@ export default function BuildPicker({
         q = q.or(`title.ilike.%${query}%,item_name.ilike.%${query}%`);
       }
       const { data } = await q;
-      // filtro extra: il join su category.slug non è filtrabile direttamente in tutte le versioni,
-      // quindi ricontrolliamo lato client per sicurezza
-      setResults(((data as Build[]) ?? []).filter((b) => b.category?.slug === categorySlug));
+      setResults((data as Build[]) ?? []);
     })();
   }, [query, open, categorySlug]);
 

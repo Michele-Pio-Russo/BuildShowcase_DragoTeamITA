@@ -2,19 +2,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import type { Loadout, LoadoutWeapon, Profile, WeaponSlot } from '@/lib/types';
+import { SLOT_LABELS, VEHICLE_SLOTS, WEAPON_SLOTS } from '@/lib/types';
 import { preserveLineBreaks } from '@/lib/markdown';
 import MarkdownText from '@/components/ui/MarkdownText';
 import FavoriteButton from '@/components/build/FavoriteButton';
 import CommentSection from '@/components/comments/CommentSection';
 import DeleteLoadoutButton from '@/components/loadout/DeleteLoadoutButton';
 import { authorName } from '@/lib/author';
-
-const slotLabels: Record<WeaponSlot, string> = {
-  primaria: 'Arma primaria',
-  secondaria: 'Arma secondaria',
-  melee: 'Arma melee',
-  exalted: 'Arma Exalted',
-};
 
 export default async function LoadoutDetailPage({ params }: { params: { id: string } }) {
   const supabase = createClient();
@@ -62,6 +56,33 @@ export default async function LoadoutDetailPage({ params }: { params: { id: stri
 
   const weapons = (weaponsData as LoadoutWeapon[]) ?? [];
   const bySlot = (slot: WeaponSlot) => weapons.filter((w) => w.slot === slot);
+  const renderSlot = (slot: WeaponSlot) =>
+    bySlot(slot).length > 0 && (
+      <section key={slot} className="mb-6">
+        <h2 className="text-lg font-medium text-slate-100 mb-2">{SLOT_LABELS[slot]}</h2>
+        <div className="space-y-2">
+          {bySlot(slot).map((w) =>
+            w.build ? (
+              <Link
+                key={w.id}
+                href={`/build/${w.build.id}?fromLoadout=${loadout.id}`}
+                className="card px-4 py-3 flex items-center justify-between hover:border-accent-500/40 transition-colors"
+              >
+                <div>
+                  <p className="text-sm text-slate-100">{w.build.title}</p>
+                  <p className="text-xs text-slate-500">{w.build.item_name}</p>
+                </div>
+                <span className="text-xs text-accent-400">Vedi build →</span>
+              </Link>
+            ) : (
+              <div key={w.id} className="card p-4">
+                <p className="text-sm text-slate-100">{w.item_name}</p>
+              </div>
+            )
+          )}
+        </div>
+      </section>
+    );
 
   return (
     <div className="max-w-4xl mx-auto px-4 md:px-8 py-6 md:py-8">
@@ -137,35 +158,7 @@ export default async function LoadoutDetailPage({ params }: { params: { id: stri
       </section>
 
       {/* Armi */}
-      {(['primaria', 'secondaria', 'melee', 'exalted'] as WeaponSlot[]).map(
-        (slot) =>
-          bySlot(slot).length > 0 && (
-            <section key={slot} className="mb-6">
-              <h2 className="text-lg font-medium text-slate-100 mb-2">{slotLabels[slot]}</h2>
-              <div className="space-y-2">
-                {bySlot(slot).map((w) =>
-                  w.build ? (
-                    <Link
-                      key={w.id}
-                      href={`/build/${w.build.id}?fromLoadout=${loadout.id}`}
-                      className="card px-4 py-3 flex items-center justify-between hover:border-accent-500/40 transition-colors"
-                    >
-                      <div>
-                        <p className="text-sm text-slate-100">{w.build.title}</p>
-                        <p className="text-xs text-slate-500">{w.build.item_name}</p>
-                      </div>
-                      <span className="text-xs text-accent-400">Vedi build →</span>
-                    </Link>
-                  ) : (
-                    <div key={w.id} className="card p-4">
-                      <p className="text-sm text-slate-100">{w.item_name}</p>
-                    </div>
-                  )
-                )}
-              </div>
-            </section>
-          )
-      )}
+      {WEAPON_SLOTS.map(renderSlot)}
 
       {/* Companion */}
       {(loadout.companion_build || loadout.companion_item_name) && (
@@ -211,6 +204,9 @@ export default async function LoadoutDetailPage({ params }: { params: { id: stri
           )}
         </section>
       )}
+
+      {/* Veicoli */}
+      {VEHICLE_SLOTS.map(renderSlot)}
 
       {loadout.notes_md && (
         <section className="mb-6">

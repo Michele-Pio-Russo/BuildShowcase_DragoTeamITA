@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import type { Build, Loadout, LoadoutWeapon, WeaponSlot } from '@/lib/types';
+import { SLOT_LABELS, VEHICLE_SLOTS, WEAPON_SLOTS } from '@/lib/types';
 import { preserveLineBreaks } from '@/lib/markdown';
 import MarkdownText from '@/components/ui/MarkdownText';
 import BuildPicker from './BuildPicker';
 
-type Step = 1 | 2 | 3 | 4 | 5;
+type Step = 1 | 2 | 3 | 4 | 5 | 6;
 type LinkMode = 'build' | 'testo';
 
 interface WeaponRow {
@@ -19,18 +20,14 @@ interface WeaponRow {
   itemName: string;
 }
 
-const slotLabels: Record<WeaponSlot, string> = {
-  primaria: 'Arma primaria',
-  secondaria: 'Arma secondaria',
-  melee: 'Arma melee',
-  exalted: 'Arma Exalted',
-};
-
 const slotCategorySlug: Record<WeaponSlot, string> = {
   primaria: 'arma_primaria',
   secondaria: 'arma_secondaria',
   melee: 'arma_melee',
   exalted: 'arma_exalted',
+  necramech: 'necramech',
+  k_drive: 'k_drive',
+  railjack: 'railjack',
 };
 
 const emptyWeapon = (slot: WeaponSlot): WeaponRow => ({
@@ -60,7 +57,7 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
     existingLoadout?.warframe_build ?? null
   );
 
-  // Step 3 — Armi
+  // Step 3 (armi) e step 5 (veicoli): stesse righe, distinte dallo slot
   const [weapons, setWeapons] = useState<WeaponRow[]>([emptyWeapon('primaria')]);
 
   // Step 4 — Companion
@@ -81,7 +78,7 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
     existingLoadout?.companion_weapon_item_name ?? ''
   );
 
-  // Step 5
+  // Step 6
   const [notes, setNotes] = useState(existingLoadout?.notes_md ?? '');
 
   useEffect(() => {
@@ -224,7 +221,14 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
         ordine: i,
       }));
     if (weaponsToInsert.length) {
-      await supabase.from('loadout_weapons').insert(weaponsToInsert);
+      const { error: weaponsError } = await supabase.from('loadout_weapons').insert(weaponsToInsert);
+      if (weaponsError) {
+        setError(
+          `Loadout salvato, ma senza armi e veicoli (${weaponsError.message}). Riaprilo dall'elenco per aggiungerli.`
+        );
+        setSaving(false);
+        return;
+      }
     }
 
     setSaving(false);
@@ -237,8 +241,68 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
     { n: 2, label: 'Warframe' },
     { n: 3, label: 'Armi' },
     { n: 4, label: 'Companion' },
-    { n: 5, label: 'Note & Anteprima' },
+    { n: 5, label: 'Veicoli' },
+    { n: 6, label: 'Note & Anteprima' },
   ];
+
+  const countFilled = (slots: WeaponSlot[]) =>
+    weapons.filter(
+      (w) => slots.includes(w.slot) && (w.mode === 'build' ? w.build : w.itemName.trim())
+    ).length;
+
+  const renderSlot = (slot: WeaponSlot) => (
+    <div key={slot}>
+      <div className="flex items-center justify-between mb-2">
+        <label className="text-sm text-slate-300">{SLOT_LABELS[slot]}</label>
+        <button
+          onClick={() => addWeapon(slot)}
+          className="text-xs text-accent-400 hover:text-accent-300"
+        >
+          + Aggiungi
+        </button>
+      </div>
+      <div className="space-y-2">
+        {weapons
+          .filter((w) => w.slot === slot)
+          .map((w) => (
+            <div key={w.id} className="flex items-center gap-2">
+              <div className="flex-1 min-w-0">
+                <ModeToggle
+                  mode={w.mode}
+                  onChange={(m) => updateWeaponMode(w.id, m)}
+                  compact
+                />
+                <div className="mt-1">
+                  {w.mode === 'build' ? (
+                    <BuildPicker
+                      categorySlug={slotCategorySlug[slot]}
+                      value={w.build}
+                      onChange={(b) => updateWeaponBuild(w.id, b)}
+                    />
+                  ) : (
+                    <input
+                      className="input-base"
+                      placeholder={VEHICLE_SLOTS.includes(slot) ? 'Nome' : 'Nome arma'}
+                      value={w.itemName}
+                      onChange={(e) => updateWeaponName(w.id, e.target.value)}
+                    />
+                  )}
+                </div>
+              </div>
+              <button
+                onClick={() => removeWeapon(w.id)}
+                className="text-slate-500 hover:text-red-400 text-sm shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        {weapons.filter((w) => w.slot === slot).length === 0 && (
+          <p className="text-xs text-slate-600">Niente aggiunto per questo slot.</p>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div className="max-w-3xl mx-auto px-4 md:px-8 py-6 md:py-8">
@@ -246,7 +310,7 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
         {isEditing ? 'Modifica loadout' : 'Nuovo loadout completo'}
       </h1>
       <p className="text-slate-400 text-sm mb-1">
-        Warframe + armi + companion consigliati, in un&apos;unica scheda.
+        Warframe, armi, companion e veicoli consigliati, in un&apos;unica scheda.
       </p>
 
       <div className="flex items-center gap-2 my-5 overflow-x-auto">
@@ -341,59 +405,7 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
             già presente nell&apos;archivio oppure indicare solo il nome dell&apos;arma.
           </p>
 
-          {(['primaria', 'secondaria', 'melee', 'exalted'] as WeaponSlot[]).map((slot) => (
-            <div key={slot}>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm text-slate-300">{slotLabels[slot]}</label>
-                <button
-                  onClick={() => addWeapon(slot)}
-                  className="text-xs text-accent-400 hover:text-accent-300"
-                >
-                  + Aggiungi
-                </button>
-              </div>
-              <div className="space-y-2">
-                {weapons
-                  .filter((w) => w.slot === slot)
-                  .map((w) => (
-                    <div key={w.id} className="flex items-center gap-2">
-                      <div className="flex-1">
-                        <ModeToggle
-                          mode={w.mode}
-                          onChange={(m) => updateWeaponMode(w.id, m)}
-                          compact
-                        />
-                        <div className="mt-1">
-                          {w.mode === 'build' ? (
-                            <BuildPicker
-                              categorySlug={slotCategorySlug[slot]}
-                              value={w.build}
-                              onChange={(b) => updateWeaponBuild(w.id, b)}
-                            />
-                          ) : (
-                            <input
-                              className="input-base"
-                              placeholder="Nome arma"
-                              value={w.itemName}
-                              onChange={(e) => updateWeaponName(w.id, e.target.value)}
-                            />
-                          )}
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => removeWeapon(w.id)}
-                        className="text-slate-500 hover:text-red-400 text-sm shrink-0"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  ))}
-                {weapons.filter((w) => w.slot === slot).length === 0 && (
-                  <p className="text-xs text-slate-600">Nessuna arma aggiunta per questo slot.</p>
-                )}
-              </div>
-            </div>
-          ))}
+          {WEAPON_SLOTS.map(renderSlot)}
         </div>
       )}
 
@@ -447,6 +459,15 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
 
       {step === 5 && (
         <div className="card p-5 space-y-5">
+          <p className="text-xs text-slate-500">
+            Facoltativo. Collega una build già presente nell&apos;archivio oppure indica solo il nome.
+          </p>
+          {VEHICLE_SLOTS.map(renderSlot)}
+        </div>
+      )}
+
+      {step === 6 && (
+        <div className="card p-5 space-y-5">
           <div>
             <label className="block text-sm text-slate-300 mb-1">Note generali (Markdown)</label>
             <textarea
@@ -467,14 +488,16 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
               </li>
               <li>
                 <span className="text-slate-500">Armi:</span>{' '}
-                {weapons.filter((w) => (w.mode === 'build' ? w.build : w.itemName.trim())).length}{' '}
-                consigliate
+                {countFilled(WEAPON_SLOTS)} consigliate
               </li>
               <li>
                 <span className="text-slate-500">Companion:</span>{' '}
                 {companionMode === 'build'
                   ? companionBuild?.title ?? 'non selezionato'
                   : companionItemName || 'non specificato'}
+              </li>
+              <li>
+                <span className="text-slate-500">Veicoli:</span> {countFilled(VEHICLE_SLOTS)}
               </li>
             </ul>
             {notes && (
@@ -495,8 +518,8 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
           Indietro
         </button>
         <div className="flex gap-2">
-          {step < 5 ? (
-            <button onClick={() => setStep((s) => Math.min(5, s + 1) as Step)} className="btn-primary">
+          {step < 6 ? (
+            <button onClick={() => setStep((s) => Math.min(6, s + 1) as Step)} className="btn-primary">
               Avanti
             </button>
           ) : (

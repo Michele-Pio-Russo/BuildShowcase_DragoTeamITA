@@ -10,6 +10,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.4.0',
+    date: '2026-12-29',
+    changes: [
+      'Nei loadout si possono aggiungere Necramech, K-Drive e Railjack.',
+      'Nella scelta di una build per un loadout ora compaiono anche quelle delle categorie con poche build.',
+    ],
+  },
+  {
     version: '1.3.0',
     date: '2026-12-29',
     changes: [

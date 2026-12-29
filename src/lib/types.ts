@@ -127,7 +127,28 @@ export interface BuildHistoryEntry {
   editor?: Profile;
 }
 
-export type WeaponSlot = 'primaria' | 'secondaria' | 'melee' | 'exalted';
+export type WeaponSlot =
+  | 'primaria'
+  | 'secondaria'
+  | 'melee'
+  | 'exalted'
+  | 'necramech'
+  | 'k_drive'
+  | 'railjack';
+
+export const WEAPON_SLOTS: WeaponSlot[] = ['primaria', 'secondaria', 'melee', 'exalted'];
+/** Stessa tabella delle armi (loadout_weapons), ma mostrati a parte. */
+export const VEHICLE_SLOTS: WeaponSlot[] = ['necramech', 'k_drive', 'railjack'];
+
+export const SLOT_LABELS: Record<WeaponSlot, string> = {
+  primaria: 'Arma primaria',
+  secondaria: 'Arma secondaria',
+  melee: 'Arma melee',
+  exalted: 'Arma Exalted',
+  necramech: 'Necramech',
+  k_drive: 'K-Drive',
+  railjack: 'Railjack',
+};
 
 export interface LoadoutWeapon {
   id: string;
