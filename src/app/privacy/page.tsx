@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export const metadata = { title: 'Privacy — Archivio del Clan' };
 
-// BOZZA: i punti <Confirm> vanno confermati prima della pubblicazione.
+// BOZZA: i punti <Confirm> vanno completati prima della pubblicazione.
 // Se cambiano i dati raccolti o i servizi usati, aggiornare questa pagina.
 function Confirm({ children }: { children: React.ReactNode }) {
   return <mark className="bg-gold-500/20 text-gold-400 rounded px-1">[Da confermare: {children}]</mark>;
@@ -23,14 +23,17 @@ export default function PrivacyPage() {
       <div>
         <h1 className="text-2xl font-semibold text-slate-100 mb-1">Privacy</h1>
         <p className="text-slate-500">
-          Come l&apos;Archivio del Clan tratta i tuoi dati. <Confirm>data di entrata in vigore</Confirm>
+          Come l&apos;Archivio del Clan tratta i tuoi dati. In vigore dal 7 agosto 2026.
         </p>
       </div>
 
       <Section title="Chi gestisce i dati">
         <p>
-          L&apos;archivio è un progetto privato del clan Drago Team ITA.{' '}
-          <Confirm>nome del responsabile (titolare del trattamento) e indirizzo email di contatto</Confirm>
+          L&apos;archivio è un progetto privato del clan Drago Team ITA. Il titolare del trattamento è
+          Michele Pio Rosso. Per contattarlo:{' '}
+          <a href="mailto:dragoteamita@gmail.com" className="text-accent-400 hover:text-accent-300">
+            dragoteamita@gmail.com
+          </a>.
         </p>
       </Section>
 
@@ -52,10 +55,8 @@ export default function PrivacyPage() {
         <p>
           Solo a far funzionare l&apos;archivio: accesso, approvazione dei membri, pubblicazione dei
           contenuti, moderazione, recupero della password e notifiche. Non c&apos;è pubblicità, non ci
-          sono strumenti di analisi del traffico e non vendiamo i dati.{' '}
-          <Confirm>
-            base giuridica, per esempio l&apos;esecuzione del servizio che chiedi registrandoti
-          </Confirm>
+          sono strumenti di analisi del traffico e non vendiamo i dati. La base giuridica è
+          l&apos;esecuzione del servizio che chiedi registrandoti.
         </p>
       </Section>
 
@@ -89,8 +90,10 @@ export default function PrivacyPage() {
           <li>Per le notifiche: Cloudflare, Expo e il servizio di notifiche del tuo telefono o browser.</li>
         </ul>
         <p>
-          Alcuni di questi fornitori possono trattare dati fuori dall&apos;Unione Europea.{' '}
-          <Confirm>garanzie previste dai fornitori per il trasferimento</Confirm>
+          Alcuni di questi fornitori possono trattare dati fuori dall&apos;Unione Europea. Nelle loro
+          informative dichiarano le garanzie che usano: le Clausole Contrattuali Standard della
+          Commissione europea e, per Vercel, Cloudflare ed Expo, anche il Data Privacy Framework
+          UE-USA.
         </p>
       </Section>
 
@@ -105,23 +108,26 @@ export default function PrivacyPage() {
         <p>
           I dati restano finché l&apos;account esiste. Un account rimosso non può più accedere, ma i
           suoi dati non vengono cancellati automaticamente; anche le immagini di build eliminate
-          possono restare in archivio. <Confirm>tempi di cancellazione</Confirm>
+          possono restare in archivio. Se chiedi la cancellazione, la eseguiamo entro 30 giorni.
         </p>
       </Section>
 
       <Section title="I tuoi diritti">
         <p>
           Puoi chiedere di vedere, correggere, ricevere o cancellare i tuoi dati, e opporti al loro
-          uso. Dal sito non si può eliminare il proprio account da soli: va chiesto a chi gestisce
-          l&apos;archivio. <Confirm>come fare la richiesta, tempi di risposta e cosa succede a
-          build e commenti pubblicati</Confirm>{' '}
-          Puoi anche presentare reclamo al Garante per la protezione dei dati personali.
+          uso. Dal sito non si può eliminare il proprio account da soli: scrivi a{' '}
+          <a href="mailto:dragoteamita@gmail.com" className="text-accent-400 hover:text-accent-300">
+            dragoteamita@gmail.com
+          </a>.
+          Rispondiamo entro un mese. Quando un account viene cancellato, le sue build restano
+          nell&apos;archivio con il nome sostituito da «utente rimosso» e i suoi commenti vengono
+          eliminati. Puoi anche presentare reclamo al Garante per la protezione dei dati personali.
         </p>
       </Section>
 
       <Section title="Età">
         <p>
-          <Confirm>età minima per iscriversi (in Italia, sotto i 14 anni serve il consenso di un genitore)</Confirm>
+          L&apos;iscrizione è riservata a chi ha compiuto 18 anni.
         </p>
       </Section>
 
