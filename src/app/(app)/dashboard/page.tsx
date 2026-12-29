@@ -35,7 +35,7 @@ export default async function DashboardPage() {
       .limit(4),
     supabase
       .from('comments')
-      .select('*, author:profiles!comments_author_id_fkey(*), build:builds(id, title)')
+      .select('*, author:profiles!comments_author_id_fkey(*), build:builds(id, title), loadout:loadouts(id, title)')
       .order('created_at', { ascending: false })
       .limit(5),
   ]);
@@ -82,15 +82,26 @@ export default async function DashboardPage() {
         <h2 className="text-lg font-medium text-slate-100 mb-3">Attività recente</h2>
         <div className="card divide-y divide-base-700">
           {recentComments?.length ? (
-            recentComments.map((c: any) => (
-              <div key={c.id} className="px-4 py-3 text-sm">
-                <span className="text-slate-200 font-medium">{c.author?.username}</span>{' '}
-                <span className="text-slate-400">ha commentato</span>{' '}
-                <Link href={`/build/${c.build?.id}`} className="text-accent-400 hover:text-accent-300">
-                  {c.build?.title}
-                </Link>
-              </div>
-            ))
+            recentComments.map((c: any) => {
+              // Un commento riguarda una build oppure un loadout, mai entrambi.
+              const target = c.build ?? c.loadout;
+              return (
+                <div key={c.id} className="px-4 py-3 text-sm">
+                  <span className="text-slate-200 font-medium">{c.author?.username}</span>{' '}
+                  <span className="text-slate-400">ha commentato</span>{' '}
+                  {target ? (
+                    <Link
+                      href={`/${c.build ? 'build' : 'loadout'}/${target.id}`}
+                      className="text-accent-400 hover:text-accent-300"
+                    >
+                      {target.title}
+                    </Link>
+                  ) : (
+                    <span className="text-slate-500">un contenuto non disponibile</span>
+                  )}
+                </div>
+              );
+            })
           ) : (
             <div className="px-4 py-6 text-sm text-slate-500 text-center">
               Nessuna attività recente.
