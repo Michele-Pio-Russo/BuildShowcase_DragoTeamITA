@@ -2,12 +2,7 @@ import Link from 'next/link';
 
 export const metadata = { title: 'Privacy — Archivio del Clan' };
 
-// BOZZA: i punti <Confirm> vanno completati prima della pubblicazione.
 // Se cambiano i dati raccolti o i servizi usati, aggiornare questa pagina.
-function Confirm({ children }: { children: React.ReactNode }) {
-  return <mark className="bg-gold-500/20 text-gold-400 rounded px-1">[Da confermare: {children}]</mark>;
-}
-
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-2">
@@ -80,19 +75,19 @@ export default function PrivacyPage() {
       <Section title="Servizi che usiamo">
         <ul className="list-disc pl-5 space-y-1">
           <li>
-            Supabase: database, accesso e immagini. <Confirm>regione in cui si trova il progetto</Confirm>
+            Supabase: database, accesso e immagini, nella regione UE in Irlanda.
           </li>
           <li>Vercel: pubblicazione del sito. Come ogni hosting registra dati tecnici come l&apos;indirizzo IP.</li>
           <li>
-            Invio delle email di recupero password:{' '}
-            <Confirm>servizio email (SMTP) configurato in Supabase</Confirm>
+            Google (Gmail): invio delle email di recupero password.
           </li>
           <li>Per le notifiche: Cloudflare, Expo e il servizio di notifiche del tuo telefono o browser.</li>
         </ul>
         <p>
           Alcuni di questi fornitori possono trattare dati fuori dall&apos;Unione Europea. Nelle loro
           informative dichiarano le garanzie che usano: le Clausole Contrattuali Standard della
-          Commissione europea e, per Vercel, Cloudflare ed Expo, anche il Data Privacy Framework
+          Commissione europea e, per Vercel, Cloudflare, Expo e
+          Google, anche il Data Privacy Framework
           UE-USA.
         </p>
       </Section>
