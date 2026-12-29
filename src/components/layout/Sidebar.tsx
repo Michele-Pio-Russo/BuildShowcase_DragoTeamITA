@@ -74,6 +74,9 @@ export default function Sidebar({ profile }: { profile: Profile }) {
             <Link href="/admin/utenti" className={linkClass('/admin/utenti')}>
               <span>⚙</span> Utenti
             </Link>
+            <Link href="/admin/segnalazioni" className={linkClass('/admin/segnalazioni')}>
+              <span>⚑</span> Segnalazioni
+            </Link>
           </div>
         )}
       </nav>

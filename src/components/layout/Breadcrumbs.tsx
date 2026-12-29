@@ -97,6 +97,7 @@ export default function Breadcrumbs() {
   } else if (segments[0] === 'admin') {
     crumbs.push({ label: 'Amministrazione' });
     if (segments[1] === 'utenti') crumbs.push({ label: 'Utenti' });
+    if (segments[1] === 'segnalazioni') crumbs.push({ label: 'Segnalazioni' });
   } else {
     return null;
   }

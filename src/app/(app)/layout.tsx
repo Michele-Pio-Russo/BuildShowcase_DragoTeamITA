@@ -84,7 +84,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </main>
         {/* lo spazio in basso evita che la barra mobile copra il piè di pagina */}
         <div className="pb-20 md:pb-0">
-          <Footer />
+          <Footer isAdmin={profile.role === 'admin'} />
         </div>
       </div>
       <MobileNav profile={profile} />
