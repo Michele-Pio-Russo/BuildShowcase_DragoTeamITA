@@ -1,0 +1,33 @@
+// Unica sorgente di versione e changelog del sito: a ogni rilascio si aggiunge
+// una voce in cima. La versione mostrata è quella della prima voce.
+
+export interface Release {
+  version: string;
+  /** Data di pubblicazione, AAAA-MM-GG. */
+  date: string;
+  changes: string[];
+}
+
+export const CHANGELOG: Release[] = [
+  {
+    version: '1.2.0',
+    date: '2026-12-29',
+    changes: [
+      'Schermata per gli admin con le segnalazioni dei commenti.',
+      'Pagina Privacy.',
+      'Numero di versione e pagina delle novità.',
+    ],
+  },
+  {
+    version: '1.1.0',
+    date: '2026-12-29',
+    changes: [
+      'Recupero della password con un codice inviato via email.',
+      'Il filtro per autore si aggiorna mentre scrivi.',
+      'Corretti il conteggio delle build recenti e i link "Vedi tutte" della dashboard.',
+      'In "Attività recente" i commenti ai loadout mostrano titolo e link corretti.',
+    ],
+  },
+];
+
+export const APP_VERSION = CHANGELOG[0].version;

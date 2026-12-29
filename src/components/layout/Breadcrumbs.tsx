@@ -92,6 +92,8 @@ export default function Breadcrumbs() {
     }
   } else if (segments[0] === 'preferiti') {
     crumbs.push({ label: 'Preferiti' });
+  } else if (segments[0] === 'changelog') {
+    crumbs.push({ label: 'Novità' });
   } else if (segments[0] === 'admin') {
     crumbs.push({ label: 'Amministrazione' });
     if (segments[1] === 'utenti') crumbs.push({ label: 'Utenti' });
