@@ -32,7 +32,10 @@ export async function middleware(request: NextRequest) {
     request.nextUrl.pathname.startsWith('/register') ||
     request.nextUrl.pathname.startsWith('/password-dimenticata');
 
-  if (!user && !isAuthRoute) {
+  // La privacy si legge anche senza account (serve prima di registrarsi).
+  const isPublicRoute = request.nextUrl.pathname === '/privacy';
+
+  if (!user && !isAuthRoute && !isPublicRoute) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     return NextResponse.redirect(url);

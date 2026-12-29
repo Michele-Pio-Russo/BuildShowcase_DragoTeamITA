@@ -7,6 +7,9 @@ export default function Footer({ isAdmin }: { isAdmin: boolean }) {
       <Link href="/changelog" className="hover:text-slate-300">
         Versione {APP_VERSION} · Novità
       </Link>
+      <Link href="/privacy" className="hover:text-slate-300">
+        Privacy
+      </Link>
       {/* su mobile la barra laterale non c'è */}
       {isAdmin && (
         <>

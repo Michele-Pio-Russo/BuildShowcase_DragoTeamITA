@@ -101,6 +101,13 @@ export default function RegisterPage() {
           <button type="submit" disabled={loading} className="btn-primary w-full">
             {loading ? 'Invio…' : 'Richiedi accesso'}
           </button>
+          <p className="text-xs text-slate-500 text-center">
+            Prima di registrarti leggi l&apos;
+            <Link href="/privacy" className="text-accent-400 hover:text-accent-300">
+              informativa privacy
+            </Link>
+            .
+          </p>
         </form>
 
         <p className="text-center text-sm text-slate-400 mt-4">
