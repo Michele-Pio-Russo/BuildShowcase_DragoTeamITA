@@ -10,6 +10,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.4.3',
+    date: '2026-12-31',
+    changes: [
+      'Modificando una build Warframe le Archon Shards già scelte restano.',
+      'Se il caricamento di un\'immagine non riesce, compare un avviso e la build o il loadout non perde quella che aveva.',
+      'Duplicando una build si copiano anche Archon Shards e tag.',
+      'La ricerca non si blocca più se scrivi virgole o parentesi.',
+    ],
+  },
+  {
     version: '1.4.2',
     date: '2026-12-31',
     changes: ['Aggiornate le tecnologie su cui gira il sito, per sicurezza e stabilità.'],
