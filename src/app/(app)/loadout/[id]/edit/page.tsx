@@ -1,21 +1,14 @@
 import { notFound } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { canEdit } from '@/lib/roles';
+import { getSession } from '@/lib/supabase/session';
 import LoadoutForm from '@/components/loadout/LoadoutForm';
 import AccessDenied from '@/components/ui/AccessDenied';
 import type { Loadout } from '@/lib/types';
 
 export default async function ModificaLoadoutPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return <AccessDenied />;
-
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-  if (!profile || (profile.role !== 'editor' && profile.role !== 'admin')) {
-    return <AccessDenied />;
-  }
+  const { supabase, role } = await getSession();
+  if (!canEdit(role)) return <AccessDenied />;
 
   const { data: loadout } = await supabase
     .from('loadouts')

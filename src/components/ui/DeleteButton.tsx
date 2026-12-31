@@ -4,7 +4,18 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
-export default function DeleteBuildButton({ buildId, buildTitle }: { buildId: string; buildTitle: string }) {
+/** Pulsante "Elimina" con conferma, per build e loadout. Chi può eliminare lo decide la RLS. */
+export default function DeleteButton({
+  table,
+  id,
+  title,
+  returnTo,
+}: {
+  table: 'builds' | 'loadouts';
+  id: string;
+  title: string;
+  returnTo: string;
+}) {
   const supabase = createClient();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -14,7 +25,7 @@ export default function DeleteBuildButton({ buildId, buildTitle }: { buildId: st
   async function handleDelete() {
     setLoading(true);
     setError(null);
-    const { error: deleteError } = await supabase.from('builds').delete().eq('id', buildId);
+    const { error: deleteError } = await supabase.from(table).delete().eq('id', id);
 
     if (deleteError) {
       setError(`Errore durante l'eliminazione: ${deleteError.message}`);
@@ -22,14 +33,14 @@ export default function DeleteBuildButton({ buildId, buildTitle }: { buildId: st
       return;
     }
 
-    router.push('/build');
+    router.push(returnTo);
     router.refresh();
   }
 
   if (confirming) {
     return (
       <div className="flex items-center gap-2">
-        <span className="text-xs text-red-400">Eliminare &quot;{buildTitle}&quot;?</span>
+        <span className="text-xs text-red-400">Eliminare &quot;{title}&quot;?</span>
         <button
           onClick={handleDelete}
           disabled={loading}

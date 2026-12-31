@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import type { Build, Loadout, LoadoutWeapon, WeaponSlot } from '@/lib/types';
 import { SLOT_LABELS, VEHICLE_SLOTS, WEAPON_SLOTS } from '@/lib/types';
 import MarkdownText from '@/components/ui/MarkdownText';
+import Prop from '@/components/ui/Prop';
 import BuildPicker from './BuildPicker';
 
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
@@ -374,15 +375,15 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
 
           {warframeBuild && (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-base-700 text-sm">
-              {warframeBuild.forma && <MiniProp label="Forma" value={warframeBuild.forma} />}
-              {warframeBuild.aura && <MiniProp label="Aura" value={warframeBuild.aura} />}
-              {warframeBuild.exilus && <MiniProp label="Exilus" value={warframeBuild.exilus} />}
-              {warframeBuild.arcane && <MiniProp label="Arcane" value={warframeBuild.arcane} />}
+              {warframeBuild.forma && <Prop label="Forma" value={warframeBuild.forma} />}
+              {warframeBuild.aura && <Prop label="Aura" value={warframeBuild.aura} />}
+              {warframeBuild.exilus && <Prop label="Exilus" value={warframeBuild.exilus} />}
+              {warframeBuild.arcane && <Prop label="Arcane" value={warframeBuild.arcane} />}
               {warframeBuild.focus_school && (
-                <MiniProp label="Focus School" value={warframeBuild.focus_school} />
+                <Prop label="Focus School" value={warframeBuild.focus_school} />
               )}
               {warframeBuild.archon_shards && (
-                <MiniProp label="Archon Shards" value={warframeBuild.archon_shards} />
+                <Prop label="Archon Shards" value={warframeBuild.archon_shards} />
               )}
             </div>
           )}
@@ -525,15 +526,6 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
           )}
         </div>
       </div>
-    </div>
-  );
-}
-
-function MiniProp({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="text-slate-200">{value}</p>
     </div>
   );
 }

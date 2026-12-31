@@ -1,4 +1,5 @@
-import { createClient } from '@/lib/supabase/server';
+import { isAdmin } from '@/lib/roles';
+import { getSession } from '@/lib/supabase/session';
 import AdminUsersClient from '@/components/admin/AdminUsersClient';
 import AccessDenied from '@/components/ui/AccessDenied';
 
@@ -6,14 +7,8 @@ import AccessDenied from '@/components/ui/AccessDenied';
 // Per il controllo del ruolo mostriamo un fallback invece di reindirizzare,
 // per evitare il bug di Next.js in dev con redirect() nei Server Component.
 export default async function AdminUtentiPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return <AccessDenied />;
-
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-  if (!profile || profile.role !== 'admin') return <AccessDenied />;
+  const { role } = await getSession();
+  if (!isAdmin(role)) return <AccessDenied />;
 
   return (
     <div className="max-w-4xl mx-auto px-4 md:px-8 py-6 md:py-8">

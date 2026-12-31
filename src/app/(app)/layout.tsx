@@ -5,6 +5,7 @@ import Sidebar from '@/components/layout/Sidebar';
 import MobileNav from '@/components/layout/MobileNav';
 import Breadcrumbs from '@/components/layout/Breadcrumbs';
 import Footer from '@/components/layout/Footer';
+import { isAdmin } from '@/lib/roles';
 import type { Profile } from '@/lib/types';
 
 // Disattiva la cache dei dati di Next.js per tutte le pagine di questa
@@ -86,7 +87,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </main>
         {/* lo spazio in basso evita che la barra mobile copra il piè di pagina */}
         <div className="pb-20 md:pb-0">
-          <Footer isAdmin={profile.role === 'admin'} />
+          <Footer isAdmin={isAdmin(profile.role)} />
         </div>
       </div>
       <MobileNav profile={profile} />

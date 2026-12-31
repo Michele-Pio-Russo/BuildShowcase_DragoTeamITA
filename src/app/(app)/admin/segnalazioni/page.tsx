@@ -1,18 +1,13 @@
-import { createClient } from '@/lib/supabase/server';
+import { isAdmin } from '@/lib/roles';
+import { getSession } from '@/lib/supabase/session';
 import AdminReportsClient from '@/components/admin/AdminReportsClient';
 import AccessDenied from '@/components/ui/AccessDenied';
 
 // Niente redirect() qui (vedi admin/utenti). I permessi veri li applica la RLS:
 // solo un admin può leggere, archiviare o eliminare le segnalazioni.
 export default async function AdminSegnalazioniPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return <AccessDenied />;
-
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-  if (!profile || profile.role !== 'admin') return <AccessDenied />;
+  const { role } = await getSession();
+  if (!isAdmin(role)) return <AccessDenied />;
 
   return (
     <div className="max-w-4xl mx-auto px-4 md:px-8 py-6 md:py-8">

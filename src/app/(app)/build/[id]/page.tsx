@@ -1,22 +1,21 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
-import type { Build, BuildMod, BuildModImage, Profile, BuildHistoryEntry, Tag } from '@/lib/types';
+import { canDelete, canEdit } from '@/lib/roles';
+import { getSession } from '@/lib/supabase/session';
+import type { Build, BuildMod, BuildModImage, BuildHistoryEntry, Tag } from '@/lib/types';
 import { CATEGORY_LABELS } from '@/lib/types';
 import FavoriteButton from '@/components/build/FavoriteButton';
 import DuplicateButton from '@/components/build/DuplicateButton';
-import DeleteBuildButton from '@/components/build/DeleteBuildButton';
+import DeleteButton from '@/components/ui/DeleteButton';
 import CommentSection from '@/components/comments/CommentSection';
 import MarkdownText from '@/components/ui/MarkdownText';
+import Prop from '@/components/ui/Prop';
 import RailjackSection from '@/components/build/RailjackSection';
 import { authorName } from '@/lib/author';
 
 export default async function BuildDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user, role } = await getSession();
 
   const { data: build } = await supabase
     .from('builds')
@@ -26,14 +25,8 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
 
   if (!build) notFound();
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user?.id ?? '')
-    .single<Profile>();
-
-  const canEdit = profile?.role === 'editor' || profile?.role === 'admin';
-  const canDelete = profile?.role === 'admin' || (profile?.role === 'editor' && build.author_id === user?.id);
+  const showEdit = canEdit(role);
+  const showDelete = canDelete(role, build.author_id, user?.id);
 
   const [{ data: mods }, { data: modImages }, { data: buildTags }, { data: history }, { data: favorite }] =
     await Promise.all([
@@ -108,7 +101,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
             initialFavorite={!!favorite}
             savesCount={build.saves_count}
           />
-          {canEdit && (
+          {showEdit && (
             <>
               <Link href={`/build/${build.id}/edit`} className="btn-secondary">
                 Modifica
@@ -116,7 +109,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
               <DuplicateButton build={build} mods={(mods as BuildMod[]) ?? []} />
             </>
           )}
-          {canDelete && <DeleteBuildButton buildId={build.id} buildTitle={build.title} />}
+          {showDelete && <DeleteButton table="builds" id={build.id} title={build.title} returnTo="/build" />}
         </div>
       </div>
 
@@ -240,7 +233,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
         </section>
       )}
 
-      {canEdit && history && history.length > 0 && (
+      {showEdit && history && history.length > 0 && (
         <section className="mb-6">
           <h2 className="text-lg font-medium text-slate-100 mb-2">Storico modifiche</h2>
           <div className="card divide-y divide-base-700">
@@ -257,15 +250,6 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
       )}
 
       <CommentSection buildId={build.id} />
-    </div>
-  );
-}
-
-function Prop({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="text-slate-200">{value}</p>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import clsx from 'clsx';
 import { createClient } from '@/lib/supabase/client';
+import { canEdit, isAdmin } from '@/lib/roles';
 import type { Profile } from '@/lib/types';
 import { CATEGORY_LABELS } from '@/lib/types';
 
@@ -13,9 +14,6 @@ export default function Sidebar({ profile }: { profile: Profile }) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
-
-  const canEdit = profile.role === 'editor' || profile.role === 'admin';
-  const isAdmin = profile.role === 'admin';
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -66,7 +64,7 @@ export default function Sidebar({ profile }: { profile: Profile }) {
           </Link>
         </div>
 
-        {isAdmin && (
+        {isAdmin(profile.role) && (
           <div className="pt-4">
             <div className="pb-1 px-3 text-xs uppercase tracking-wide text-slate-500">
               Amministrazione
@@ -81,7 +79,7 @@ export default function Sidebar({ profile }: { profile: Profile }) {
         )}
       </nav>
 
-      {canEdit && (
+      {canEdit(profile.role) && (
         <div className="px-3 pb-3 space-y-1.5">
           <button
             onClick={() => {

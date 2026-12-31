@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
+import { canEdit } from '@/lib/roles';
 import type { Profile } from '@/lib/types';
 
 export default function MobileNav({ profile }: { profile: Profile }) {
   const pathname = usePathname();
-  const canEdit = profile.role === 'editor' || profile.role === 'admin';
 
   const item = (href: string, icon: string, label: string) => (
     <Link
@@ -27,7 +27,7 @@ export default function MobileNav({ profile }: { profile: Profile }) {
       {item('/dashboard', '▣', 'Home')}
       {item('/build', '▤', 'Build')}
       {item('/loadout', '⬡', 'Loadout')}
-      {canEdit && item('/build/nuova', '+', 'Nuova')}
+      {canEdit(profile.role) && item('/build/nuova', '+', 'Nuova')}
       {item('/preferiti', '★', 'Preferiti')}
     </nav>
   );

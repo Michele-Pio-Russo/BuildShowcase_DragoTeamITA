@@ -1,20 +1,20 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
-import type { Loadout, LoadoutWeapon, Profile, WeaponSlot } from '@/lib/types';
+import { canDelete, canEdit } from '@/lib/roles';
+import { getSession } from '@/lib/supabase/session';
+import type { Loadout, LoadoutWeapon, WeaponSlot } from '@/lib/types';
 import { SLOT_LABELS, VEHICLE_SLOTS, WEAPON_SLOTS } from '@/lib/types';
 import MarkdownText from '@/components/ui/MarkdownText';
+import Prop from '@/components/ui/Prop';
 import FavoriteButton from '@/components/build/FavoriteButton';
 import CommentSection from '@/components/comments/CommentSection';
-import DeleteLoadoutButton from '@/components/loadout/DeleteLoadoutButton';
+import LinkedBuild from '@/components/loadout/LinkedBuild';
+import DeleteButton from '@/components/ui/DeleteButton';
 import { authorName } from '@/lib/author';
 
 export default async function LoadoutDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user, role } = await getSession();
 
   const { data: loadout } = await supabase
     .from('loadouts')
@@ -28,16 +28,6 @@ export default async function LoadoutDetailPage({ params }: { params: Promise<{ 
     .single<Loadout>();
 
   if (!loadout) notFound();
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user?.id ?? '')
-    .single<Profile>();
-
-  const canEdit = profile?.role === 'editor' || profile?.role === 'admin';
-  const canDelete =
-    profile?.role === 'admin' || (profile?.role === 'editor' && loadout.author_id === user?.id);
 
   const { data: favorite } = user
     ? await supabase
@@ -61,25 +51,9 @@ export default async function LoadoutDetailPage({ params }: { params: Promise<{ 
       <section key={slot} className="mb-6">
         <h2 className="text-lg font-medium text-slate-100 mb-2">{SLOT_LABELS[slot]}</h2>
         <div className="space-y-2">
-          {bySlot(slot).map((w) =>
-            w.build ? (
-              <Link
-                key={w.id}
-                href={`/build/${w.build.id}?fromLoadout=${loadout.id}`}
-                className="card px-4 py-3 flex items-center justify-between hover:border-accent-500/40 transition-colors"
-              >
-                <div>
-                  <p className="text-sm text-slate-100">{w.build.title}</p>
-                  <p className="text-xs text-slate-500">{w.build.item_name}</p>
-                </div>
-                <span className="text-xs text-accent-400">Vedi build →</span>
-              </Link>
-            ) : (
-              <div key={w.id} className="card p-4">
-                <p className="text-sm text-slate-100">{w.item_name}</p>
-              </div>
-            )
-          )}
+          {bySlot(slot).map((w) => (
+            <LinkedBuild key={w.id} build={w.build} name={w.item_name} loadoutId={loadout.id} />
+          ))}
         </div>
       </section>
     );
@@ -114,34 +88,25 @@ export default async function LoadoutDetailPage({ params }: { params: Promise<{ 
             initialFavorite={!!favorite}
             savesCount={loadout.saves_count}
           />
-          {canEdit && (
+          {canEdit(role) && (
             <Link href={`/loadout/${loadout.id}/edit`} className="btn-secondary">
               Modifica
             </Link>
           )}
-          {canDelete && <DeleteLoadoutButton loadoutId={loadout.id} loadoutTitle={loadout.title} />}
+          {canDelete(role, loadout.author_id, user?.id) && (
+            <DeleteButton table="loadouts" id={loadout.id} title={loadout.title} returnTo="/loadout" />
+          )}
         </div>
       </div>
 
       {/* Warframe */}
       <section className="mb-6">
         <h2 className="text-lg font-medium text-slate-100 mb-2">Warframe</h2>
-        {loadout.warframe_build ? (
-          <Link
-            href={`/build/${loadout.warframe_build.id}?fromLoadout=${loadout.id}`}
-            className="card px-4 py-3 flex items-center justify-between hover:border-accent-500/40 transition-colors"
-          >
-            <div>
-              <p className="text-sm text-slate-100">{loadout.warframe_build.title}</p>
-              <p className="text-xs text-slate-500">{loadout.warframe_build.item_name}</p>
-            </div>
-            <span className="text-xs text-accent-400">Vedi build →</span>
-          </Link>
-        ) : (
-          <div className="card p-4">
-            <p className="text-sm text-slate-100">{loadout.warframe_item_name ?? '—'}</p>
-          </div>
-        )}
+        <LinkedBuild
+          build={loadout.warframe_build}
+          name={loadout.warframe_item_name ?? '—'}
+          loadoutId={loadout.id}
+        />
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3 text-sm">
           {loadout.warframe_forma && <Prop label="Forma" value={loadout.warframe_forma} />}
           {loadout.warframe_polarity && <Prop label="Polarità" value={loadout.warframe_polarity} />}
@@ -164,42 +129,20 @@ export default async function LoadoutDetailPage({ params }: { params: Promise<{ 
       {(loadout.companion_build || loadout.companion_item_name) && (
         <section className="mb-6">
           <h2 className="text-lg font-medium text-slate-100 mb-2">Companion</h2>
-          {loadout.companion_build ? (
-            <Link
-              href={`/build/${loadout.companion_build.id}?fromLoadout=${loadout.id}`}
-              className="card px-4 py-3 flex items-center justify-between hover:border-accent-500/40 transition-colors"
-            >
-              <div>
-                <p className="text-sm text-slate-100">{loadout.companion_build.title}</p>
-                <p className="text-xs text-slate-500">{loadout.companion_build.item_name}</p>
-              </div>
-              <span className="text-xs text-accent-400">Vedi build →</span>
-            </Link>
-          ) : (
-            <div className="card p-4">
-              <p className="text-sm text-slate-100">{loadout.companion_item_name}</p>
-            </div>
-          )}
+          <LinkedBuild
+            build={loadout.companion_build}
+            name={loadout.companion_item_name}
+            loadoutId={loadout.id}
+          />
 
           {(loadout.companion_weapon_build || loadout.companion_weapon_item_name) && (
             <div className="mt-2">
               <p className="text-xs text-slate-500 mb-1">Arma del companion</p>
-              {loadout.companion_weapon_build ? (
-                <Link
-                  href={`/build/${loadout.companion_weapon_build.id}?fromLoadout=${loadout.id}`}
-                  className="card px-4 py-3 flex items-center justify-between hover:border-accent-500/40 transition-colors"
-                >
-                  <div>
-                    <p className="text-sm text-slate-100">{loadout.companion_weapon_build.title}</p>
-                    <p className="text-xs text-slate-500">{loadout.companion_weapon_build.item_name}</p>
-                  </div>
-                  <span className="text-xs text-accent-400">Vedi build →</span>
-                </Link>
-              ) : (
-                <div className="card p-4">
-                  <p className="text-sm text-slate-100">{loadout.companion_weapon_item_name}</p>
-                </div>
-              )}
+              <LinkedBuild
+                build={loadout.companion_weapon_build}
+                name={loadout.companion_weapon_item_name}
+                loadoutId={loadout.id}
+              />
             </div>
           )}
         </section>
@@ -218,15 +161,6 @@ export default async function LoadoutDetailPage({ params }: { params: Promise<{ 
       )}
 
       <CommentSection loadoutId={loadout.id} />
-    </div>
-  );
-}
-
-function Prop({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="text-slate-200">{value}</p>
     </div>
   );
 }
