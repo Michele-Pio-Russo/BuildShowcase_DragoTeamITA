@@ -47,6 +47,12 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
   const [step, setStep] = useState<Step>(1);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // In modifica armi e veicoli vanno letti prima di poter salvare, altrimenti si cancellano.
+  const [existingLoaded, setExistingLoaded] = useState(!isEditing);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  // Loadout già creato da un tentativo riuscito a metà: riprovando si aggiorna quello.
+  const [createdId, setCreatedId] = useState<string | null>(null);
 
   // Step 1
   const [title, setTitle] = useState(existingLoadout?.title ?? '');
@@ -83,13 +89,18 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
   const [notes, setNotes] = useState(existingLoadout?.notes_md ?? '');
 
   useEffect(() => {
-    if (!existingLoadout) return;
+    if (!existingLoadout || existingLoaded) return;
     (async () => {
-      const { data: existingWeapons } = await supabase
+      setLoadError(null);
+      const { data: existingWeapons, error: weaponsError } = await supabase
         .from('loadout_weapons')
         .select('*, build:builds(*)')
         .eq('loadout_id', existingLoadout.id)
         .order('ordine');
+      if (weaponsError) {
+        setLoadError(weaponsError.message);
+        return;
+      }
       if (existingWeapons?.length) {
         setWeapons(
           (existingWeapons as LoadoutWeapon[]).map((w) => ({
@@ -101,8 +112,9 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
           }))
         );
       }
+      setExistingLoaded(true);
     })();
-  }, [existingLoadout]);
+  }, [existingLoadout, loadAttempt]);
 
   function addWeapon(slot: WeaponSlot) {
     setWeapons((prev) => [...prev, emptyWeapon(slot)]);
@@ -125,6 +137,7 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
   }
 
   async function persist(status: 'bozza' | 'pubblicata') {
+    if (!existingLoaded) return;
     setError(null);
     if (!title.trim()) {
       setError('Il titolo del loadout è obbligatorio.');
@@ -179,16 +192,31 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
         companionWeaponMode === 'testo' ? companionWeaponItemName || null : null,
     };
 
-    let loadoutId = existingLoadout?.id;
+    let loadoutId = existingLoadout?.id ?? createdId;
 
-    if (isEditing && loadoutId) {
-      const { error: updateError } = await supabase.from('loadouts').update(payload).eq('id', loadoutId);
-      if (updateError) {
-        setError(updateError.message);
+    if (loadoutId) {
+      // select('id'): un update bloccato dalla RLS "riesce" senza errore con 0 righe
+      const { data: updated, error: updateError } = await supabase
+        .from('loadouts')
+        .update(payload)
+        .eq('id', loadoutId)
+        .select('id');
+      if (updateError || !updated?.length) {
+        setError(updateError?.message ?? 'Salvataggio non riuscito: non puoi modificare questo loadout.');
         setSaving(false);
         return;
       }
-      await supabase.from('loadout_weapons').delete().eq('loadout_id', loadoutId);
+      const { error: deleteError } = await supabase
+        .from('loadout_weapons')
+        .delete()
+        .eq('loadout_id', loadoutId);
+      if (deleteError) {
+        setError(
+          `Loadout salvato, ma armi e veicoli non aggiornati (${deleteError.message}). Salva di nuovo per riprovare.`
+        );
+        setSaving(false);
+        return;
+      }
     } else {
       const { data: inserted, error: insertError } = await supabase
         .from('loadouts')
@@ -200,7 +228,8 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
         setSaving(false);
         return;
       }
-      loadoutId = inserted.id;
+      loadoutId = inserted.id as string;
+      setCreatedId(loadoutId);
     }
 
     const weaponsToInsert = weapons
@@ -216,7 +245,7 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
       const { error: weaponsError } = await supabase.from('loadout_weapons').insert(weaponsToInsert);
       if (weaponsError) {
         setError(
-          `Loadout salvato, ma senza armi e veicoli (${weaponsError.message}). Riaprilo dall'elenco per aggiungerli.`
+          `Loadout salvato, ma senza armi e veicoli (${weaponsError.message}). Salva di nuovo per riprovare.`
         );
         setSaving(false);
         return;
@@ -320,6 +349,16 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
       {error && (
         <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-lg px-3 py-2 mb-4">
           {error}
+        </div>
+      )}
+
+      {loadError && (
+        <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-lg px-3 py-2 mb-4">
+          Non riesco a leggere armi e veicoli di questo loadout ({loadError}). Il salvataggio è bloccato
+          per non cancellarli.{' '}
+          <button type="button" onClick={() => setLoadAttempt((n) => n + 1)} className="underline">
+            Riprova
+          </button>
         </div>
       )}
 
@@ -512,10 +551,18 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
             </button>
           ) : (
             <>
-              <button onClick={() => persist('bozza')} disabled={saving} className="btn-secondary">
+              <button
+                onClick={() => persist('bozza')}
+                disabled={saving || !existingLoaded}
+                className="btn-secondary"
+              >
                 Salva bozza
               </button>
-              <button onClick={() => persist('pubblicata')} disabled={saving} className="btn-gold">
+              <button
+                onClick={() => persist('pubblicata')}
+                disabled={saving || !existingLoaded}
+                className="btn-gold"
+              >
                 {saving ? 'Salvataggio…' : 'Pubblica'}
               </button>
             </>

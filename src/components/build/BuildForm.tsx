@@ -25,6 +25,12 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
   const [error, setError] = useState<string | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [allTags, setAllTags] = useState<Tag[]>([]);
+  // In modifica tag e galleria vanno letti prima di poter salvare, altrimenti si cancellano.
+  const [existingLoaded, setExistingLoaded] = useState(!isEditing);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  // Build già creata da un tentativo riuscito a metà: riprovando si aggiorna quella.
+  const [createdId, setCreatedId] = useState<string | null>(null);
 
   // Step 0 — scelta del tipo di build (solo in creazione)
   const [showForm, setShowForm] = useState(isEditing);
@@ -68,18 +74,23 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
       const { data: tagList } = await supabase.from('tags').select('*').order('nome');
       setAllTags(tagList ?? []);
 
-      if (existingBuild) {
-        const { data: existingTags } = await supabase
+      if (existingBuild && !existingLoaded) {
+        setLoadError(null);
+        const { data: existingTags, error: tagsError } = await supabase
           .from('build_tags')
           .select('tag:tags(*)')
           .eq('build_id', existingBuild.id);
-        setSelectedTags((existingTags ?? []).map((t: any) => t.tag?.nome).filter(Boolean));
-
-        const { data: existingModImages } = await supabase
+        const { data: existingModImages, error: imagesError } = await supabase
           .from('build_mod_images')
           .select('*')
           .eq('build_id', existingBuild.id)
           .order('ordine');
+        const readError = tagsError ?? imagesError;
+        if (readError) {
+          setLoadError(readError.message);
+          return;
+        }
+        setSelectedTags((existingTags ?? []).map((t: any) => t.tag?.nome).filter(Boolean));
         if (existingModImages && existingModImages.length > 0) {
           setModImages(
             existingModImages.map((mi: any) => ({
@@ -91,9 +102,10 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
             }))
           );
         }
+        setExistingLoaded(true);
       }
     })();
-  }, [existingBuild]);
+  }, [existingBuild, loadAttempt]);
 
   // Una volta arrivate le categorie, risolvo lo slug scelto nello step 0 nell'id categoria reale
   useEffect(() => {
@@ -167,7 +179,55 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
     return results;
   }
 
+  // Crea i tag mancanti e sostituisce i collegamenti (come l'app: src/lib/buildSave.ts).
+  async function syncTags(buildId: string, names: string[]) {
+    const del = await supabase.from('build_tags').delete().eq('build_id', buildId);
+    if (del.error) throw del.error;
+
+    const unique = Array.from(new Set(names.map((n) => n.trim()).filter(Boolean)));
+    if (unique.length === 0) return;
+
+    const found = await supabase.from('tags').select('*').in('nome', unique);
+    if (found.error) throw found.error;
+    let all = (found.data ?? []) as Tag[];
+
+    const missing = unique.filter((n) => !all.some((t) => t.nome === n));
+    if (missing.length) {
+      const created = await supabase.from('tags').insert(missing.map((nome) => ({ nome }))).select();
+      if (created.error) {
+        if (created.error.code !== '23505') throw created.error;
+        // un altro editor ha creato lo stesso tag nel frattempo: rileggo
+        const again = await supabase.from('tags').select('*').in('nome', unique);
+        if (again.error) throw again.error;
+        all = (again.data ?? []) as Tag[];
+      } else {
+        all = [...all, ...((created.data ?? []) as Tag[])];
+      }
+    }
+
+    const link = await supabase
+      .from('build_tags')
+      .insert(all.map((t) => ({ build_id: buildId, tag_id: t.id })));
+    if (link.error) throw link.error;
+  }
+
+  async function syncModImages(buildId: string, images: { url: string; caption: string }[]) {
+    const del = await supabase.from('build_mod_images').delete().eq('build_id', buildId);
+    if (del.error) throw del.error;
+    if (images.length === 0) return;
+    const ins = await supabase.from('build_mod_images').insert(
+      images.map((img, idx) => ({
+        build_id: buildId,
+        image_url: img.url,
+        caption: img.caption || null,
+        ordine: idx,
+      }))
+    );
+    if (ins.error) throw ins.error;
+  }
+
   async function persist(status: 'bozza' | 'pubblicata') {
+    if (!existingLoaded) return;
     setError(null);
     if (!title.trim() || !categoryId || !itemName.trim()) {
       setError('Titolo, categoria e nome oggetto sono obbligatori.');
@@ -214,15 +274,25 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
       archon_shards: archonShards || null,
       ...(fieldFlags.showRailjack
         ? { railjack: cleanRailjackData(railjack) }
-        : existingBuild?.railjack
+        : existingBuild?.railjack || createdId
           ? { railjack: null }
           : {}),
     };
 
-    let buildId = existingBuild?.id;
+    let buildId = existingBuild?.id ?? createdId;
 
-    if (isEditing && buildId) {
-      const { error: updateError } = await supabase.from('builds').update(payload).eq('id', buildId);
+    if (buildId) {
+      // select('id'): un update bloccato dalla RLS "riesce" senza errore con 0 righe
+      const { data: updated, error: updateError } = await supabase
+        .from('builds')
+        .update(payload)
+        .eq('id', buildId)
+        .select('id');
+      if (!updateError && !updated?.length) {
+        setError('Salvataggio non riuscito: non puoi modificare questa build.');
+        setSaving(false);
+        return;
+      }
       if (updateError) {
         console.error('Errore aggiornamento build:', updateError);
         setError(
@@ -249,41 +319,20 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
         setSaving(false);
         return;
       }
-      buildId = inserted.id;
+      buildId = inserted.id as string;
+      setCreatedId(buildId);
     }
 
-    // tag: crea quelli mancanti, poi collega
-    await supabase.from('build_tags').delete().eq('build_id', buildId);
-    for (const tagName of selectedTags) {
-      let { data: existingTag } = await supabase
-        .from('tags')
-        .select('*')
-        .eq('nome', tagName)
-        .maybeSingle();
-      if (!existingTag) {
-        const { data: newTag } = await supabase
-          .from('tags')
-          .insert({ nome: tagName })
-          .select()
-          .single();
-        existingTag = newTag;
-      }
-      if (existingTag) {
-        await supabase.from('build_tags').insert({ build_id: buildId, tag_id: existingTag.id });
-      }
-    }
-
-    // galleria immagini mod: sostituisco tutte le voci con quelle correnti
-    await supabase.from('build_mod_images').delete().eq('build_id', buildId);
-    if (uploadedModImages.length > 0) {
-      await supabase.from('build_mod_images').insert(
-        uploadedModImages.map((img, idx) => ({
-          build_id: buildId,
-          image_url: img.url,
-          caption: img.caption || null,
-          ordine: idx,
-        }))
+    try {
+      await syncTags(buildId, selectedTags);
+      await syncModImages(buildId, uploadedModImages);
+    } catch (e) {
+      console.error('Errore tag o screenshot:', e);
+      setError(
+        `Build salvata, ma tag o screenshot no (${(e as { message?: string }).message ?? 'errore'}). Salva di nuovo per riprovare.`
       );
+      setSaving(false);
+      return;
     }
 
     setSaving(false);
@@ -342,6 +391,16 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
       {error && (
         <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-lg px-3 py-2 mb-4 whitespace-pre-wrap">
           {error}
+        </div>
+      )}
+
+      {loadError && (
+        <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-lg px-3 py-2 mb-4">
+          Non riesco a leggere tag e screenshot di questa build ({loadError}). Il salvataggio è bloccato
+          per non cancellarli.{' '}
+          <button type="button" onClick={() => setLoadAttempt((n) => n + 1)} className="underline">
+            Riprova
+          </button>
         </div>
       )}
 
@@ -662,10 +721,18 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
             </button>
           ) : (
             <>
-              <button onClick={() => persist('bozza')} disabled={saving} className="btn-secondary">
+              <button
+                onClick={() => persist('bozza')}
+                disabled={saving || !existingLoaded}
+                className="btn-secondary"
+              >
                 Salva bozza
               </button>
-              <button onClick={() => persist('pubblicata')} disabled={saving} className="btn-gold">
+              <button
+                onClick={() => persist('pubblicata')}
+                disabled={saving || !existingLoaded}
+                className="btn-gold"
+              >
                 {saving ? 'Salvataggio…' : 'Pubblica'}
               </button>
             </>
