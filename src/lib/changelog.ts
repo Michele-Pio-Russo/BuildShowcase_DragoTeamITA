@@ -10,6 +10,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.6.1',
+    date: '2026-12-31',
+    changes: [
+      'Anche nell\'app le build Warframe si collegano alle build «Arma Exalted».',
+      'Su Android serve installare il nuovo APK: quello precedente non riceve più gli aggiornamenti.',
+    ],
+  },
+  {
     version: '1.6.0',
     date: '2026-12-31',
     changes: [
