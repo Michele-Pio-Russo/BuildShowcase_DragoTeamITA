@@ -10,6 +10,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.5.1',
+    date: '2026-12-31',
+    changes: [
+      'Nell\'app, toccando l\'immagine principale di una build o di un loadout, si ingrandisce.',
+      'Nell\'app, la scheda di una build mostra i loadout che la usano.',
+      'Nell\'app, nuova pagina «Guida» nel Profilo.',
+    ],
+  },
+  {
     version: '1.5.0',
     date: '2026-12-31',
     changes: [
