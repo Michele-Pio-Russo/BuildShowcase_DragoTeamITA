@@ -6,7 +6,7 @@ import AccessDenied from '@/components/ui/AccessDenied';
 // Per il controllo del ruolo mostriamo un fallback invece di reindirizzare,
 // per evitare il bug di Next.js in dev con redirect() nei Server Component.
 export default async function AdminUtentiPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

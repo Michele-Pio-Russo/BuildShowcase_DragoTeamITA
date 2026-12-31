@@ -22,7 +22,7 @@ export const fetchCache = 'force-no-store';
 // loop il client. Se per qualche motivo user/profilo non risultano
 // disponibili qui, mostriamo un fallback sicuro invece di rilanciare.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

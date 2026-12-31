@@ -4,8 +4,9 @@ import LoadoutForm from '@/components/loadout/LoadoutForm';
 import AccessDenied from '@/components/ui/AccessDenied';
 import type { Loadout } from '@/lib/types';
 
-export default async function ModificaLoadoutPage({ params }: { params: { id: string } }) {
-  const supabase = createClient();
+export default async function ModificaLoadoutPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -24,7 +25,7 @@ export default async function ModificaLoadoutPage({ params }: { params: { id: st
        companion_build:builds!loadouts_companion_build_id_fkey(*),
        companion_weapon_build:builds!loadouts_companion_weapon_build_id_fkey(*)`
     )
-    .eq('id', params.id)
+    .eq('id', id)
     .single<Loadout>();
 
   if (!loadout) notFound();

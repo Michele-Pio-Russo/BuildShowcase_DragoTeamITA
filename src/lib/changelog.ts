@@ -10,6 +10,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.4.2',
+    date: '2026-12-31',
+    changes: ['Aggiornate le tecnologie su cui gira il sito, per sicurezza e stabilità.'],
+  },
+  {
     version: '1.4.1',
     date: '2026-12-31',
     changes: [

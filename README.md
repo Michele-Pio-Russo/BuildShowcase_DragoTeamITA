@@ -22,7 +22,7 @@ community one searchable archive, with moderation and access control.
 - Admin panel to manage users and roles
 
 ## Tech stack
-- **Frontend:** Next.js 14 (App Router), TypeScript, Tailwind CSS
+- **Frontend:** Next.js 15 (App Router), TypeScript, Tailwind CSS
 - **Backend:** Supabase (PostgreSQL, Auth, Storage)
 - **Security:** Row Level Security policies enforced at database level,
   so permissions hold even if the API is called directly

@@ -12,8 +12,9 @@ import MarkdownText from '@/components/ui/MarkdownText';
 import RailjackSection from '@/components/build/RailjackSection';
 import { authorName } from '@/lib/author';
 
-export default async function BuildDetailPage({ params }: { params: { id: string } }) {
-  const supabase = createClient();
+export default async function BuildDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -21,7 +22,7 @@ export default async function BuildDetailPage({ params }: { params: { id: string
   const { data: build } = await supabase
     .from('builds')
     .select('*, category:categories(*), author:profiles!builds_author_id_fkey(*)')
-    .eq('id', params.id)
+    .eq('id', id)
     .single<Build>();
 
   if (!build) notFound();

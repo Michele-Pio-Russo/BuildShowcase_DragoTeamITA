@@ -4,7 +4,7 @@ import BuildCard from '@/components/build/BuildCard';
 import type { Build } from '@/lib/types';
 
 export default async function DashboardPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 

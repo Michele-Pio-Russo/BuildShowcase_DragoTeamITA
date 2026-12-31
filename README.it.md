@@ -4,7 +4,7 @@
 
 # Archivio Build del Clan — Warframe
 
-Web app privata per raccogliere, organizzare e condividere build di Warframe, armi e companion. Next.js 14 (App Router) + TypeScript + Tailwind CSS + Supabase.
+Web app privata per raccogliere, organizzare e condividere build di Warframe, armi e companion. Next.js 15 (App Router) + TypeScript + Tailwind CSS + Supabase.
 
 ## 1. Installazione delle dipendenze
 

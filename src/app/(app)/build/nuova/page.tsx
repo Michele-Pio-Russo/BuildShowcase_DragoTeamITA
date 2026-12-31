@@ -5,9 +5,9 @@ import AccessDenied from '@/components/ui/AccessDenied';
 export default async function NuovaBuildPage({
   searchParams,
 }: {
-  searchParams: { r?: string };
+  searchParams: Promise<{ r?: string }>;
 }) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -18,5 +18,5 @@ export default async function NuovaBuildPage({
     return <AccessDenied />;
   }
 
-  return <BuildForm key={searchParams.r ?? 'default'} />;
+  return <BuildForm key={(await searchParams).r ?? 'default'} />;
 }

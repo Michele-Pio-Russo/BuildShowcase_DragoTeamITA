@@ -10,8 +10,9 @@ import CommentSection from '@/components/comments/CommentSection';
 import DeleteLoadoutButton from '@/components/loadout/DeleteLoadoutButton';
 import { authorName } from '@/lib/author';
 
-export default async function LoadoutDetailPage({ params }: { params: { id: string } }) {
-  const supabase = createClient();
+export default async function LoadoutDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -24,7 +25,7 @@ export default async function LoadoutDetailPage({ params }: { params: { id: stri
        companion_build:builds!loadouts_companion_build_id_fkey(*, category:categories(*)),
        companion_weapon_build:builds!loadouts_companion_weapon_build_id_fkey(*, category:categories(*))`
     )
-    .eq('id', params.id)
+    .eq('id', id)
     .single<Loadout>();
 
   if (!loadout) notFound();

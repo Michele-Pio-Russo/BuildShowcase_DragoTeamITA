@@ -4,7 +4,7 @@ import LoadoutCard from '@/components/loadout/LoadoutCard';
 import type { Build, Loadout } from '@/lib/types';
 
 export default async function PreferitiPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

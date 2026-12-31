@@ -10,7 +10,7 @@ export const fetchCache = 'force-no-store';
 
 // Fuori dal gruppo (app): deve aprirsi anche a chi è in attesa o rifiutato.
 export default async function AccountPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

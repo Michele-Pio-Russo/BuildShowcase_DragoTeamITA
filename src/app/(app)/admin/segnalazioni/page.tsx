@@ -5,7 +5,7 @@ import AccessDenied from '@/components/ui/AccessDenied';
 // Niente redirect() qui (vedi admin/utenti). I permessi veri li applica la RLS:
 // solo un admin può leggere, archiviare o eliminare le segnalazioni.
 export default async function AdminSegnalazioniPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

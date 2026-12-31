@@ -3,7 +3,7 @@ import LoadoutForm from '@/components/loadout/LoadoutForm';
 import AccessDenied from '@/components/ui/AccessDenied';
 
 export default async function NuovoLoadoutPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

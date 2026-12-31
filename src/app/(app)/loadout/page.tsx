@@ -4,7 +4,7 @@ import LoadoutCard from '@/components/loadout/LoadoutCard';
 import type { Loadout } from '@/lib/types';
 
 export default async function LoadoutListPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { data: loadouts } = await supabase
     .from('loadouts')

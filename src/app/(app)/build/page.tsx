@@ -2,8 +2,13 @@ import BuildExplorer, { type SortMode } from '@/components/build/BuildExplorer';
 
 const SORT_MODES: SortMode[] = ['recenti', 'popolari', 'salvate', 'alfabetico'];
 
-export default function BuildListPage({ searchParams }: { searchParams: { ordine?: string } }) {
-  const initialSort = SORT_MODES.find((m) => m === searchParams.ordine) ?? 'recenti';
+export default async function BuildListPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ordine?: string }>;
+}) {
+  const { ordine } = await searchParams;
+  const initialSort = SORT_MODES.find((m) => m === ordine) ?? 'recenti';
 
   return (
     <div className="max-w-6xl mx-auto px-4 md:px-8 py-6 md:py-8">

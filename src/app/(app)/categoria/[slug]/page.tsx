@@ -2,8 +2,9 @@ import { notFound } from 'next/navigation';
 import BuildExplorer from '@/components/build/BuildExplorer';
 import { CATEGORY_LABELS } from '@/lib/types';
 
-export default function CategoriaPage({ params }: { params: { slug: string } }) {
-  const label = CATEGORY_LABELS[params.slug];
+export default async function CategoriaPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const label = CATEGORY_LABELS[slug];
   if (!label) notFound();
 
   return (
@@ -12,7 +13,7 @@ export default function CategoriaPage({ params }: { params: { slug: string } }) 
       <p className="text-slate-400 text-sm mb-6">
         Build della categoria &quot;{label}&quot;.
       </p>
-      <BuildExplorer fixedCategorySlug={params.slug} />
+      <BuildExplorer fixedCategorySlug={slug} />
     </div>
   );
 }
