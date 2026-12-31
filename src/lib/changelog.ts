@@ -10,6 +10,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.11.0',
+    date: '2027-01-01',
+    changes: [
+      'Il compositore delle mod è disposto come nel gioco: carte chiuse che si aprono con un clic, polarità sopra ogni slot, grado con − e +.',
+      'Capacità totale e usata, con polarità, aura, stile e reattore o catalizzatore, calcolate con le regole del gioco.',
+      'Statistiche di Warframe e armi aggiornate mentre scegli le mod, visibili anche nella scheda della build.',
+      'Le mod che ce l’hanno si possono mostrare nella variante di Follie (Atragraph).',
+    ],
+  },
+  {
     version: '1.10.0',
     date: '2026-12-31',
     changes: [

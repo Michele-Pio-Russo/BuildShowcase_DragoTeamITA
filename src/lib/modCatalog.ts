@@ -11,6 +11,13 @@ export interface CatalogMod {
   compat: string;
   polarity: string | null;
   maxRank: number;
+  /** Costo al grado 0; negativo per aure, stili e posture, che la capacità la aggiungono. */
+  drain: number;
+  rarity: 'common' | 'uncommon' | 'rare' | 'legendary' | 'riven';
+  /** Bonus senza condizioni al grado massimo (vedi modStats.ts). */
+  stats?: [string, number][];
+  /** Ha la «variante di Follie»: nome dell'immagine in public/atragraph. */
+  atragraph?: string;
   /** Adatta allo slot Exilus. */
   exilus?: boolean;
   noImage?: boolean;
@@ -18,7 +25,7 @@ export interface CatalogMod {
   effect: string;
 }
 
-export const MODS = data as CatalogMod[];
+export const MODS = data as unknown as CatalogMod[];
 
 const BY_NAME = new Map(MODS.map((m) => [m.name.toLowerCase(), m]));
 

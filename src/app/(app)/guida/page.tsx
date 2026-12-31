@@ -60,8 +60,9 @@ export default async function GuidaPage() {
             <Go href="/loadout/nuovo">Nuovo loadout</Go>: serve una build Warframe già pubblicata.
           </li>
           <li>
-            Al passo «Mod &amp; Forma» componi la build con le singole mod (slot, grado, polarità) o
-            carichi gli screenshot; puoi salvare più configurazioni.
+            Al passo «Mod &amp; Forma» componi la build con le singole mod o carichi gli screenshot;
+            puoi salvare più configurazioni. Tocca una mod per aprirla: lì trovi grado, nota e, se c&apos;è,
+            la variante di Follie. Capacità e statistiche si aggiornano da sole.
           </li>
           <li>
             In una build Warframe, al passo «Mod &amp; Forma», puoi collegare una o più build «Arma

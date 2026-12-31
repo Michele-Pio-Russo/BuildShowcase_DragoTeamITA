@@ -82,9 +82,9 @@ export default function ArcanePicker({
         />
       </div>
       {found.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+        <ul className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-3">
           {found.map((a) => (
-            <li key={a.slug} className="flex items-center gap-2 text-sm text-slate-300">
+            <li key={a.slug} className="flex flex-col items-center text-center text-sm text-slate-300">
               <ArcaneIcon arcane={a} />
               {a.name}
               <button

@@ -50,7 +50,64 @@ for (const item of await fetchItems('Mods.json')) {
 }
 const items = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
+// Righe dell'effetto che cambiano una statistica senza condizioni -> chiave usata in src/lib/modStats.ts.
+// Il resto («On Kill…», «when Aiming…») resta solo nel testo della mod.
+const STATS = {
+  '% Health': 'health', '% Shield Capacity': 'shield', '% Armor': 'armor', '% Energy Max': 'energy', '% Sprint Speed': 'sprint',
+  '% Ability Strength': 'strength', '% Ability Duration': 'duration', '% Ability Range': 'range', '% Ability Efficiency': 'efficiency',
+  '% Damage': 'damage', '% Melee Damage': 'damage', '% Impact': 'impact', '% Puncture': 'puncture', '% Slash': 'slash',
+  '% Heat': 'heat', '% Cold': 'cold', '% Electricity': 'electricity', '% Toxin': 'toxin',
+  '% Blast': 'blast', '% Radiation': 'radiation', '% Gas': 'gas', '% Magnetic': 'magnetic', '% Viral': 'viral', '% Corrosive': 'corrosive',
+  '% Critical Chance': 'critChance', '% Critical Chance (x2 for Heavy Attacks)': 'critChance', '% Critical Damage': 'critDamage',
+  '% Status Chance': 'status', '% Multishot': 'multishot', '% Magazine Capacity': 'magazine', '% Reload Speed': 'reload',
+  '% Fire Rate': 'fireRate', '% Fire Rate (x2 for Bows)': 'fireRateBow', '% Attack Speed': 'fireRate', 'm Range': 'reach', ' Range': 'reach',
+};
+
+/** [[statistica, valore al grado massimo]]: ai gradi inferiori il valore cresce in proporzione. */
+function statsOf(item) {
+  const out = [];
+  for (const block of item.levelStats?.at(-1)?.stats ?? []) {
+    for (const raw of block.split(/\\n|\r?\n/)) {
+      const line = raw.replace(/<[A-Z_]+>/g, '').replace(/\s+/g, ' ').trim();
+      if (line.endsWith(':')) break; // quel che segue vale solo a una condizione
+      const m = line.match(/^([+-]\d+(?:\.\d+)?)(.*)$/);
+      const key = m && STATS[m[2]];
+      if (key) out.push([key, Number(m[1])]);
+    }
+  }
+  return out;
+}
+
+// «Variante di Follie» (Atragraph): solo estetica, vale per queste mod e per le loro versioni.
+// Fonte: https://wiki.warframe.com/w/Atragraph_Mods
+const ATRAGRAPH = {
+  Vitality: ['Vitality', 'Archon Vitality', 'Parasitic Vitality', 'Umbral Vitality'],
+  Fury: ['Fury', 'Berserker Fury', 'Primed Fury'],
+  OrganShatter: ['Organ Shatter', 'Amalgam Organ Shatter'],
+  TargetCracker: ['Target Cracker', 'Primed Target Cracker'],
+  Serration: ['Serration', 'Amalgam Serration', 'Higasa Serration', 'Spectral Serration'],
+  "Hell'sChamber": ["Hell's Chamber", 'Galvanized Hell'],
+  Hellfire: ['Hellfire'],
+  BarrelDiffusion: ['Barrel Diffusion', 'Amalgam Barrel Diffusion', 'Galvanized Diffusion'],
+  AnimalInstinct: ['Animal Instinct', 'Primed Animal Instinct'],
+  Streamline: ['Streamline'],
+  BloodForge: ['Blood Forge'],
+  DreadWard: ['Dread Ward'],
+  ReactiveStorm: ['Reactive Storm'],
+  SavageSilence: ['Savage Silence'],
+  SeekingShuriken: ['Seeking Shuriken'],
+  SmokeShadow: ['Smoke Shadow'],
+};
+const atragraphOf = new Map(
+  Object.entries(ATRAGRAPH).flatMap(([art, names]) => names.map((n) => [n, slugOf(art)]))
+);
+
 mkdirSync(DIR, { recursive: true });
+mkdirSync('public/atragraph', { recursive: true });
+await inBatches(Object.keys(ATRAGRAPH), async (art) => {
+  const url = `https://wiki.warframe.com/images/Atragraph${encodeURIComponent(art).replace(/'/g, '%27')}_Opaque.png`;
+  if (!(await saveImage(url, `public/atragraph/${slugOf(art)}.webp`, { width: 256 }))) console.log(`Manca ${url}`);
+});
 const missing = new Set();
 await inBatches(items, async (item) => {
   const file = `${DIR}/${slugOf(item.name)}.webp`;
@@ -70,9 +127,15 @@ const rows = items.map((i) => ({
   compat: (i.compatName ?? '').trim(),
   polarity: i.polarity ?? null,
   maxRank: /Riven/.test(i.type) ? 8 : (i.fusionLimit ?? 0),
+  // Costo al grado 0; negativo per aure e stili, che la capacità la aggiungono.
+  drain: i.baseDrain ?? 0,
+  rarity: /Riven/.test(i.type) ? 'riven' : (i.rarity ?? 'Common').toLowerCase(),
+  ...(statsOf(i).length ? { stats: statsOf(i) } : {}),
+  ...(atragraphOf.has(i.name) ? { atragraph: atragraphOf.get(i.name) } : {}),
   ...(i.isUtility || i.isExilus ? { exilus: true } : {}),
   ...(missing.has(i.name) ? { noImage: true } : {}),
   effect: effectOf(i),
 }));
 writeFileSync('src/lib/mods.json', '[\n' + rows.map((r) => JSON.stringify(r)).join(',\n') + '\n]\n');
+for (const n of atragraphOf.keys()) if (!byName.has(n)) console.log(`Atragraph non trovata nel catalogo: ${n}`);
 console.log(`${rows.length} mod. Senza immagine (${missing.size}): ${[...missing].join(', ') || 'nessuna'}`);

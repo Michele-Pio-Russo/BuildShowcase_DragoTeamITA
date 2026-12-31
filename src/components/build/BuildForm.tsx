@@ -65,6 +65,7 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
   const [modConfigs, setModConfigs] = useState<ModConfig[]>([]);
   const [modMode, setModMode] = useState<'componi' | 'immagini'>(isEditing ? 'immagini' : 'componi');
   const [forma, setForma] = useState(existingBuild?.forma ?? '');
+  const [reattore, setReattore] = useState(existingBuild?.reattore ?? true);
   const [stile, setStile] = useState(existingBuild?.stile ?? '');
   const [aura, setAura] = useState(existingBuild?.aura ?? '');
   const [exilus, setExilus] = useState(existingBuild?.exilus ?? '');
@@ -169,7 +170,7 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
   const fieldFlags = getCategoryFieldFlags(selectedCategory?.slug);
   const placeholders = getCategoryPlaceholders(selectedCategory?.slug);
 
-  const modSlots = getModSlots(selectedCategory?.slug);
+  const modSlots = getModSlots(selectedCategory?.slug, itemName);
 
   // Aura, Exilus e Stile restano anche come testo (app e loadout leggono quello): seguono la prima
   // configurazione, ma solo finché l'utente non ha scritto altro nel campo.
@@ -186,6 +187,8 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
       const after = names(next[0], slots);
       if (before !== after && (text.trim() === '' || text === before)) setText(after);
     }
+    // Le build nate senza mod non dicono se c'è il reattore: componendole si parte da «sì», come per le nuove.
+    if (isEditing && placedMods === 0) setReattore(true);
     setModConfigs(next);
   }
 
@@ -351,6 +354,7 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
       description_md: description,
       playstyle_md: playstyle,
       forma: forma || null,
+      reattore,
       stile: stile || null,
       aura: aura || null,
       exilus: exilus || null,
@@ -446,7 +450,11 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 md:px-8 py-6 md:py-8">
+    <div
+      className={`mx-auto px-4 md:px-8 py-6 md:py-8 ${
+        step === 2 && modSlots && modMode === 'componi' ? 'max-w-5xl' : 'max-w-3xl'
+      }`}
+    >
       {!isEditing && (
         <div className="mb-4">
           <button
@@ -613,6 +621,9 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
             {modSlots && modMode === 'componi' ? (
               <ModComposer
                 categorySlug={selectedCategory?.slug}
+                itemName={itemName}
+                reactor={reattore}
+                onReactorChange={setReattore}
                 slots={modSlots}
                 value={modConfigs}
                 onChange={changeModConfigs}
@@ -669,6 +680,12 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
             )}
           </div>
 
+          {fieldFlags.showArcane && (
+            <div className="pt-2 border-t border-base-700">
+              <ArcanePicker categorySlug={selectedCategory?.slug} value={arcane} onChange={setArcane} />
+            </div>
+          )}
+
           <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-base-700">
             <div>
               <label className="block text-sm text-slate-300 mb-1">Forma</label>
@@ -703,12 +720,6 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
               </div>
             )}
           </div>
-
-          {fieldFlags.showArcane && (
-            <div className="pt-2 border-t border-base-700">
-              <ArcanePicker categorySlug={selectedCategory?.slug} value={arcane} onChange={setArcane} />
-            </div>
-          )}
 
           {fieldFlags.showFocusSchool && (
             <div className="pt-2 border-t border-base-700">

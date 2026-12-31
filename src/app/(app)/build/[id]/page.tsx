@@ -228,7 +228,13 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
       {composedMods.length > 0 && (
         <section className="mb-6">
           <h2 className="text-lg font-medium text-slate-100 mb-2">Configurazione mod</h2>
-          <ModConfigs mods={composedMods} />
+          <ModConfigs
+            mods={composedMods}
+            categorySlug={build.category?.slug}
+            itemName={build.item_name}
+            reactor={build.reattore}
+            arcane={build.arcane}
+          />
         </section>
       )}
 

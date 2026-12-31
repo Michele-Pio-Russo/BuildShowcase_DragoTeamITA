@@ -36,6 +36,8 @@ export interface BuildMod {
   config_name: string | null;
   /** Polarità dello slot. */
   polarity: string | null;
+  /** Dalla migrazione 0025: «variante di Follie», solo estetica. */
+  atragraph: boolean;
 }
 
 export interface BuildModImage {

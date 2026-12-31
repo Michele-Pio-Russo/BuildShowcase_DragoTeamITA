@@ -26,6 +26,8 @@ export interface PlacedMod {
   /** Polarità dello slot, non della mod. */
   polarity: string | null;
   note: string;
+  /** «Variante di Follie» (Atragraph), solo estetica. */
+  atragraph: boolean;
 }
 
 export interface ModConfig {
@@ -41,11 +43,11 @@ export interface ModSlots {
 }
 
 /** Slot di ogni tipo di build (vedi anche buildFields.ts). null = si caricano solo immagini (Railjack). */
-export function getModSlots(categorySlug: string | undefined): ModSlots | null {
+export function getModSlots(categorySlug: string | undefined, itemName: string): ModSlots | null {
   switch (categorySlug) {
     case 'warframe':
-      // La seconda aura serve a Jade.
-      return { special: ['Aura', 'Aura 2', 'Exilus'], count: 8 };
+      // Solo Jade ha due aure.
+      return { special: /\bjade\b/i.test(itemName) ? ['Aura', 'Aura 2', 'Exilus'] : ['Aura', 'Exilus'], count: 8 };
     case 'arma_melee':
       return { special: ['Stile', 'Exilus'], count: 8 };
     case 'arma_primaria':
@@ -90,7 +92,7 @@ export function rowsToConfigs(rows: BuildMod[]): ModConfig[] {
     const n = r.config ?? 0;
     if (!byConfig.has(n)) byConfig.set(n, { ...emptyConfig(), name: r.config_name ?? '' });
     const config = byConfig.get(n)!;
-    const mod = { name: r.mod_name, rank: r.rank, polarity: r.polarity ?? null, note: r.note ?? '' };
+    const mod = { name: r.mod_name, rank: r.rank, polarity: r.polarity ?? null, note: r.note ?? '', atragraph: r.atragraph ?? false };
     if (r.slot && !config.mods[r.slot]) config.mods[r.slot] = mod;
     else homeless.push({ config, mod });
   }
@@ -123,6 +125,7 @@ export function configsToRows(configs: ModConfig[], buildId: string): Omit<Build
           config,
           config_name: c.name.trim() || null,
           polarity: m.polarity,
+          atragraph: m.atragraph,
         }))
     );
 }
