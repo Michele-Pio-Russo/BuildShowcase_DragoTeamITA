@@ -8,6 +8,7 @@ import { SLOT_LABELS, VEHICLE_SLOTS, WEAPON_SLOTS } from '@/lib/types';
 import MarkdownText from '@/components/ui/MarkdownText';
 import Prop from '@/components/ui/Prop';
 import Arcanes from '@/components/build/Arcanes';
+import FocusSchools from '@/components/build/FocusSchools';
 import ArchonShards from '@/components/build/ArchonShards';
 import { uploadErrorMessage, uploadImage } from '@/lib/upload';
 import BuildPicker from './BuildPicker';
@@ -417,7 +418,7 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
               {warframeBuild.exilus && <Prop label="Exilus" value={warframeBuild.exilus} />}
               {warframeBuild.arcane && <Arcanes value={warframeBuild.arcane} />}
               {warframeBuild.focus_school && (
-                <Prop label="Focus School" value={warframeBuild.focus_school} />
+                <FocusSchools value={warframeBuild.focus_school} />
               )}
               {warframeBuild.archon_shards && (
                 <ArchonShards value={warframeBuild.archon_shards} />

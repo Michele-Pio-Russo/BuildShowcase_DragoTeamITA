@@ -20,6 +20,7 @@ import MarkdownText from '@/components/ui/MarkdownText';
 import Prop from '@/components/ui/Prop';
 import ZoomImage from '@/components/ui/ZoomImage';
 import Arcanes from '@/components/build/Arcanes';
+import FocusSchools from '@/components/build/FocusSchools';
 import ArchonShards from '@/components/build/ArchonShards';
 import RailjackSection from '@/components/build/RailjackSection';
 import LinkedBuild from '@/components/loadout/LinkedBuild';
@@ -188,7 +189,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
         {build.aura && <Prop label="Aura" value={build.aura} />}
         {build.exilus && <Prop label="Exilus" value={build.exilus} />}
         {build.arcane && <Arcanes value={build.arcane} />}
-        {build.focus_school && <Prop label="Focus School" value={build.focus_school} />}
+        {build.focus_school && <FocusSchools value={build.focus_school} />}
         {build.archon_shards && <ArchonShards value={build.archon_shards} />}
       </div>
 

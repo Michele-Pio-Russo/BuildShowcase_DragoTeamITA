@@ -10,6 +10,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.9.0',
+    date: '2026-12-31',
+    changes: [
+      'Le Focus School si scelgono con un clic nel form e si vedono con il loro simbolo nelle build e nei loadout, anche in quelli già pubblicati.',
+    ],
+  },
+  {
     version: '1.8.1',
     date: '2026-12-31',
     changes: ['Nel form ogni arcana scelta si toglie con la ✕.'],
