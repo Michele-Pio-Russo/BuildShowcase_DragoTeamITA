@@ -19,12 +19,13 @@ export default function CommentSection(props: Props) {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
   async function load() {
-    const { data } = await supabase
+    const { data, error: loadError } = await supabase
       .from('comments')
       .select('*, author:profiles!comments_author_id_fkey(*)')
       .eq(column, targetId)
       .order('created_at', { ascending: true });
-    setComments((data as Comment[]) ?? []);
+    // Se la rilettura fallisce restano i commenti già a schermo.
+    if (!loadError) setComments((data as Comment[]) ?? []);
     setLoading(false);
   }
 
@@ -53,7 +54,14 @@ export default function CommentSection(props: Props) {
   }
 
   async function handleDelete(id: string) {
-    await supabase.from('comments').delete().eq('id', id);
+    setError(null);
+    // select('id'): un'azione bloccata dalla RLS risponde senza errore con 0 righe
+    const { data, error: deleteError } = await supabase
+      .from('comments')
+      .delete()
+      .eq('id', id)
+      .select('id');
+    if (deleteError || !data?.length) setError('Commento non eliminato. Ricarica la pagina e riprova.');
     await load();
   }
 

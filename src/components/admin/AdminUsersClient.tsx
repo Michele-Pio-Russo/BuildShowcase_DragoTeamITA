@@ -8,10 +8,15 @@ export default function AdminUsersClient() {
   const supabase = createClient();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   async function load() {
-    const { data } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
-    setProfiles((data as Profile[]) ?? []);
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) setError('Impossibile caricare gli utenti: ' + error.message);
+    else setProfiles((data as Profile[]) ?? []);
     setLoading(false);
   }
 
@@ -19,20 +24,26 @@ export default function AdminUsersClient() {
     load();
   }, []);
 
-  async function updateStatus(id: string, status: UserStatus) {
-    await supabase.from('profiles').update({ status }).eq('id', id);
-    load();
+  async function update(id: string, changes: { status?: UserStatus; role?: UserRole }) {
+    setError(null);
+    // select('id'): un'azione bloccata dalla RLS risponde senza errore con 0 righe
+    const { data, error } = await supabase.from('profiles').update(changes).eq('id', id).select('id');
+    if (error) setError('Operazione non riuscita: ' + error.message);
+    else if (!data?.length) setError('Operazione non riuscita: nessun utente modificato.');
+    await load();
   }
 
-  async function updateRole(id: string, role: UserRole) {
-    await supabase.from('profiles').update({ role }).eq('id', id);
-    load();
+  function updateStatus(id: string, status: UserStatus) {
+    update(id, { status });
   }
 
-  async function removeUser(id: string) {
+  function updateRole(id: string, role: UserRole) {
+    update(id, { role });
+  }
+
+  function removeUser(id: string) {
     if (!confirm('Rimuovere questo utente? Perderà l\'accesso all\'archivio.')) return;
-    await supabase.from('profiles').update({ status: 'rifiutato' }).eq('id', id);
-    load();
+    update(id, { status: 'rifiutato' });
   }
 
   if (loading) return <p className="text-sm text-slate-500">Caricamento…</p>;
@@ -42,6 +53,15 @@ export default function AdminUsersClient() {
 
   return (
     <div className="space-y-8">
+      {error && (
+        <div
+          role="alert"
+          className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-lg px-3 py-2"
+        >
+          {error}
+        </div>
+      )}
+
       {pending.length > 0 && (
         <section>
           <h2 className="text-lg font-medium text-slate-100 mb-3">

@@ -9,13 +9,19 @@ export default function DuplicateButton({ build, mods }: { build: Build; mods: B
   const supabase = createClient();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleDuplicate() {
     setLoading(true);
+    setError(null);
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user) {
+      setError('Sessione scaduta, effettua di nuovo il login.');
+      setLoading(false);
+      return;
+    }
 
     const { data: newBuild, error } = await supabase
       .from('builds')
@@ -44,12 +50,14 @@ export default function DuplicateButton({ build, mods }: { build: Build; mods: B
       .single();
 
     if (error || !newBuild) {
+      setError('Duplicazione non riuscita. Riprova.');
       setLoading(false);
       return;
     }
 
+    let incomplete = false;
     if (mods.length) {
-      await supabase.from('build_mods').insert(
+      const { error: modsError } = await supabase.from('build_mods').insert(
         mods.map((m) => ({
           build_id: newBuild.id,
           mod_name: m.mod_name,
@@ -59,15 +67,17 @@ export default function DuplicateButton({ build, mods }: { build: Build; mods: B
           ordine: m.ordine,
         }))
       );
+      if (modsError) incomplete = true;
     }
 
-    const { data: existingModImages } = await supabase
+    const { data: existingModImages, error: imagesError } = await supabase
       .from('build_mod_images')
       .select('*')
       .eq('build_id', build.id)
       .order('ordine');
+    if (imagesError) incomplete = true;
     if (existingModImages && existingModImages.length > 0) {
-      await supabase.from('build_mod_images').insert(
+      const { error: insertImagesError } = await supabase.from('build_mod_images').insert(
         existingModImages.map((mi: any) => ({
           build_id: newBuild.id,
           image_url: mi.image_url,
@@ -75,21 +85,37 @@ export default function DuplicateButton({ build, mods }: { build: Build; mods: B
           ordine: mi.ordine,
         }))
       );
+      if (insertImagesError) incomplete = true;
     }
 
-    const { data: tagLinks } = await supabase.from('build_tags').select('tag_id').eq('build_id', build.id);
+    const { data: tagLinks, error: tagsError } = await supabase
+      .from('build_tags')
+      .select('tag_id')
+      .eq('build_id', build.id);
+    if (tagsError) incomplete = true;
     if (tagLinks?.length) {
-      await supabase
+      const { error: insertTagsError } = await supabase
         .from('build_tags')
         .insert(tagLinks.map((t) => ({ build_id: newBuild.id, tag_id: t.tag_id })));
+      if (insertTagsError) incomplete = true;
     }
+
+    // La bozza esiste già: si apre comunque, per non crearne una seconda riprovando.
+    if (incomplete) alert('Copia creata, ma non completa: controlla mod, screenshot e tag.');
 
     router.push(`/build/${newBuild.id}/edit`);
   }
 
   return (
-    <button onClick={handleDuplicate} disabled={loading} className="btn-secondary">
-      {loading ? 'Duplicazione…' : 'Duplica'}
-    </button>
+    <>
+      <button onClick={handleDuplicate} disabled={loading} className="btn-secondary">
+        {loading ? 'Duplicazione…' : 'Duplica'}
+      </button>
+      {error && (
+        <span role="alert" className="text-xs text-red-400">
+          {error}
+        </span>
+      )}
+    </>
   );
 }
