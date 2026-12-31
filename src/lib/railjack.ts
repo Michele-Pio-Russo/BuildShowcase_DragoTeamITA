@@ -45,8 +45,8 @@ export const RAILJACK_CREW_ROLE_LABELS: Record<RailjackCrewRole, string> = {
 
 export const RAILJACK_MAX_CREW = 8;
 
-const COMPONENT_KEYS = Object.keys(RAILJACK_COMPONENT_LABELS) as RailjackComponentKey[];
-const ARMAMENT_KEYS = Object.keys(RAILJACK_ARMAMENT_LABELS) as RailjackArmamentKey[];
+export const COMPONENT_KEYS = Object.keys(RAILJACK_COMPONENT_LABELS) as RailjackComponentKey[];
+export const ARMAMENT_KEYS = Object.keys(RAILJACK_ARMAMENT_LABELS) as RailjackArmamentKey[];
 
 /**
  * Ripulisce i dati prima di salvarli: toglie spazi e campi vuoti.

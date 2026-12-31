@@ -1,19 +1,21 @@
 'use client';
 
-const TYPE_OPTIONS: { slug: string; label: string; hint: string }[] = [
-  { slug: 'warframe', label: 'Warframe', hint: 'Aura, Exilus, Arcane, Focus School, Archon Shards' },
-  { slug: 'arma_primaria', label: 'Arma primaria', hint: 'Exilus, Arcane' },
-  { slug: 'arma_secondaria', label: 'Arma secondaria', hint: 'Exilus, Arcane' },
-  { slug: 'arma_melee', label: 'Arma melee', hint: 'Exilus, Arcane, Stile' },
-  { slug: 'arma_exalted', label: 'Arma Exalted', hint: 'Exilus, Arcane' },
-  { slug: 'companion', label: 'Companion', hint: 'Solo mod base' },
-  { slug: 'arma_companion', label: 'Arma del companion', hint: 'Solo mod base' },
-  { slug: 'archgun', label: 'Archgun', hint: 'Solo mod base' },
-  { slug: 'archmelee', label: 'Archmelee', hint: 'Solo mod base' },
-  { slug: 'archwing', label: 'Archwing', hint: 'Solo mod base' },
-  { slug: 'necramech', label: 'Necramech', hint: 'Solo mod base' },
-  { slug: 'k_drive', label: 'K-Drive', hint: 'Solo mod base' },
-  { slug: 'railjack', label: 'Railjack', hint: 'Aura, componenti, artiglieria, equipaggio' },
+import { CATEGORY_LABELS } from '@/lib/types';
+
+const TYPE_OPTIONS: { slug: string; hint: string }[] = [
+  { slug: 'warframe', hint: 'Aura, Exilus, Arcane, Focus School, Archon Shards' },
+  { slug: 'arma_primaria', hint: 'Exilus, Arcane' },
+  { slug: 'arma_secondaria', hint: 'Exilus, Arcane' },
+  { slug: 'arma_melee', hint: 'Exilus, Arcane, Stile' },
+  { slug: 'arma_exalted', hint: 'Exilus, Arcane' },
+  { slug: 'companion', hint: 'Solo mod base' },
+  { slug: 'arma_companion', hint: 'Solo mod base' },
+  { slug: 'archgun', hint: 'Solo mod base' },
+  { slug: 'archmelee', hint: 'Solo mod base' },
+  { slug: 'archwing', hint: 'Solo mod base' },
+  { slug: 'necramech', hint: 'Solo mod base' },
+  { slug: 'k_drive', hint: 'Solo mod base' },
+  { slug: 'railjack', hint: 'Aura, componenti, artiglieria, equipaggio' },
 ];
 
 export default function BuildTypePicker({ onChoose }: { onChoose: (slug: string) => void }) {
@@ -30,7 +32,7 @@ export default function BuildTypePicker({ onChoose }: { onChoose: (slug: string)
             onClick={() => onChoose(t.slug)}
             className="card p-4 text-left hover:border-accent-500/50 border border-transparent transition-colors"
           >
-            <p className="text-slate-100 font-medium">{t.label}</p>
+            <p className="text-slate-100 font-medium">{CATEGORY_LABELS[t.slug]}</p>
             <p className="text-xs text-slate-500 mt-1">{t.hint}</p>
           </button>
         ))}

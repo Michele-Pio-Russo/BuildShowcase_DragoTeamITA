@@ -2,6 +2,8 @@
 
 import type { RailjackCrewRole, RailjackData } from '@/lib/types';
 import {
+  ARMAMENT_KEYS,
+  COMPONENT_KEYS,
   RAILJACK_ARMAMENT_LABELS,
   RAILJACK_ARMAMENT_PLACEHOLDERS,
   RAILJACK_COMPONENT_LABELS,
@@ -12,8 +14,6 @@ import {
   type RailjackComponentKey,
 } from '@/lib/railjack';
 
-const COMPONENT_KEYS = Object.keys(RAILJACK_COMPONENT_LABELS) as RailjackComponentKey[];
-const ARMAMENT_KEYS = Object.keys(RAILJACK_ARMAMENT_LABELS) as RailjackArmamentKey[];
 const ROLES = Object.keys(RAILJACK_CREW_ROLE_LABELS) as RailjackCrewRole[];
 
 export default function RailjackFields({
