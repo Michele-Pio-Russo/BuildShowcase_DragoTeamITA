@@ -81,8 +81,8 @@ export default function ForgotPasswordPage() {
       setLoading(false);
       return setError(errorMessage(error));
     }
-    // Chiude solo la sessione temporanea del recupero: gli altri dispositivi restano connessi.
-    await supabase.auth.signOut({ scope: 'local' });
+    // Chiude tutte le sessioni: chi conosceva la vecchia password non deve restare connesso.
+    await supabase.auth.signOut({ scope: 'global' });
     setLoading(false);
     setStep('fatto');
   }
@@ -178,7 +178,7 @@ export default function ForgotPasswordPage() {
                     id="password"
                     type="password"
                     required
-                    minLength={6}
+                    minLength={8}
                     autoComplete="new-password"
                     className="input-base"
                     value={password}
@@ -193,7 +193,7 @@ export default function ForgotPasswordPage() {
                     id="conferma"
                     type="password"
                     required
-                    minLength={6}
+                    minLength={8}
                     autoComplete="new-password"
                     className="input-base"
                     value={confirm}

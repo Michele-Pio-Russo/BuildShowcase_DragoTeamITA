@@ -10,6 +10,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.4.1',
+    date: '2026-12-31',
+    changes: [
+      'Le nuove password devono avere almeno 8 caratteri.',
+      'Dopo il recupero della password si esce da tutti i dispositivi.',
+      'Se un commento non viene inviato, il testo resta e compare un avviso.',
+      'Miglioramenti di sicurezza e messaggi di errore più chiari.',
+    ],
+  },
+  {
     version: '1.4.0',
     date: '2026-12-29',
     changes: [

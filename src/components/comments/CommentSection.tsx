@@ -15,6 +15,7 @@ export default function CommentSection(props: Props) {
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
   async function load() {
@@ -36,13 +37,18 @@ export default function CommentSection(props: Props) {
     e.preventDefault();
     if (!content.trim() || !currentUserId) return;
     setPosting(true);
-    await supabase.from('comments').insert({
+    setError(null);
+    const { error: insertError } = await supabase.from('comments').insert({
       [column]: targetId,
       author_id: currentUserId,
       content: content.trim(),
     });
-    setContent('');
-    await load();
+    if (insertError) {
+      setError('Commento non inviato. Riprova.');
+    } else {
+      setContent('');
+      await load();
+    }
     setPosting(false);
   }
 
@@ -63,11 +69,17 @@ export default function CommentSection(props: Props) {
           placeholder="Scrivi un commento, una domanda o un suggerimento…"
           value={content}
           onChange={(e) => setContent(e.target.value)}
+          maxLength={1000}
         />
         <button type="submit" disabled={posting || !content.trim()} className="btn-primary shrink-0">
           Invia
         </button>
       </form>
+      {error && (
+        <p role="alert" className="text-sm text-red-400 mb-4">
+          {error}
+        </p>
+      )}
 
       {loading ? (
         <p className="text-sm text-slate-500">Caricamento commenti…</p>

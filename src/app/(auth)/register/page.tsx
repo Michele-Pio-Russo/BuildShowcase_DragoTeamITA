@@ -4,6 +4,16 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
+function registerError(err: { code?: string; status?: number }): string {
+  if (err.status === 429) return 'Troppi tentativi ravvicinati. Aspetta qualche minuto e riprova.';
+  if (err.code === 'user_already_exists') return 'Esiste già un account con questa email.';
+  if (err.code === 'weak_password') return 'Password troppo debole. Scegline una più lunga o complessa.';
+  if (err.code === 'email_address_invalid') return 'Indirizzo email non valido.';
+  // il database rifiuta anche un nome utente già preso
+  if (err.code === 'unexpected_failure' || err.status === 500) return 'Registrazione non riuscita. Prova con un altro nome utente.';
+  return 'Registrazione non riuscita. Controlla i dati e riprova.';
+}
+
 export default function RegisterPage() {
   const supabase = createClient();
   const [email, setEmail] = useState('');
@@ -25,7 +35,7 @@ export default function RegisterPage() {
     });
 
     if (error) {
-      setError(error.message);
+      setError(registerError(error));
       setLoading(false);
       return;
     }
@@ -71,6 +81,7 @@ export default function RegisterPage() {
             <label className="block text-sm text-slate-300 mb-1">Nome utente</label>
             <input
               required
+              maxLength={40}
               className="input-base"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -88,11 +99,11 @@ export default function RegisterPage() {
             />
           </div>
           <div>
-            <label className="block text-sm text-slate-300 mb-1">Password</label>
+            <label className="block text-sm text-slate-300 mb-1">Password (almeno 8 caratteri)</label>
             <input
               type="password"
               required
-              minLength={6}
+              minLength={8}
               className="input-base"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

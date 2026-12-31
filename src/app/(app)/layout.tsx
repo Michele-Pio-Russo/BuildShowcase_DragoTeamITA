@@ -38,13 +38,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     .single<Profile>();
 
   if (!profile) {
-    return (
-      <SessionFallback
-        message={`Profilo non trovato. ID utente: ${user.id}. Errore: ${
-          profileError?.message ?? 'nessun dettaglio'
-        } (codice: ${profileError?.code ?? '—'})`}
-      />
-    );
+    console.error('Profilo non trovato:', profileError?.code ?? 'nessun codice');
+    return <SessionFallback message="Profilo non disponibile. Riprova tra poco o accedi di nuovo." />;
   }
 
   if (profile.status === 'pending') {
