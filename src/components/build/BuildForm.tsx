@@ -9,6 +9,7 @@ import MarkdownText from '@/components/ui/MarkdownText';
 import RailjackFields from './RailjackFields';
 import { cleanRailjackData } from '@/lib/railjack';
 import { uploadErrorMessage, uploadImage } from '@/lib/upload';
+import ArcanePicker from '@/components/build/ArcanePicker';
 import ArchonShardPicker from './ArchonShardPicker';
 import BuildTypePicker from './BuildTypePicker';
 import BuildPicker from '@/components/loadout/BuildPicker';
@@ -608,12 +609,6 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
                 <input className="input-base" value={exilus} onChange={(e) => setExilus(e.target.value)} />
               </div>
             )}
-            {fieldFlags.showArcane && (
-              <div>
-                <label className="block text-sm text-slate-300 mb-1">Arcane</label>
-                <input className="input-base" value={arcane} onChange={(e) => setArcane(e.target.value)} />
-              </div>
-            )}
             {fieldFlags.showFocusSchool && (
               <div>
                 <label className="block text-sm text-slate-300 mb-1">Focus School consigliata</label>
@@ -625,6 +620,12 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
               </div>
             )}
           </div>
+
+          {fieldFlags.showArcane && (
+            <div className="pt-2 border-t border-base-700">
+              <ArcanePicker categorySlug={selectedCategory?.slug} value={arcane} onChange={setArcane} />
+            </div>
+          )}
 
           {fieldFlags.showArchonShards && (
             <div className="pt-2 border-t border-base-700">

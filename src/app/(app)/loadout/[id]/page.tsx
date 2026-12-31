@@ -6,6 +6,7 @@ import type { Loadout, LoadoutWeapon, WeaponSlot } from '@/lib/types';
 import { SLOT_LABELS, VEHICLE_SLOTS, WEAPON_SLOTS } from '@/lib/types';
 import MarkdownText from '@/components/ui/MarkdownText';
 import Prop from '@/components/ui/Prop';
+import Arcanes from '@/components/build/Arcanes';
 import ArchonShards from '@/components/build/ArchonShards';
 import ZoomImage from '@/components/ui/ZoomImage';
 import FavoriteButton from '@/components/build/FavoriteButton';
@@ -116,7 +117,7 @@ export default async function LoadoutDetailPage({ params }: { params: Promise<{ 
           {loadout.warframe_polarity && <Prop label="Polarità" value={loadout.warframe_polarity} />}
           {loadout.warframe_aura && <Prop label="Aura" value={loadout.warframe_aura} />}
           {loadout.warframe_exilus && <Prop label="Exilus" value={loadout.warframe_exilus} />}
-          {loadout.warframe_arcane && <Prop label="Arcane" value={loadout.warframe_arcane} />}
+          {loadout.warframe_arcane && <Arcanes value={loadout.warframe_arcane} />}
           {loadout.warframe_focus_school && (
             <Prop label="Focus School" value={loadout.warframe_focus_school} />
           )}

@@ -10,6 +10,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.8.0',
+    date: '2026-12-31',
+    changes: [
+      'Le arcane si vedono con immagine ed effetto al grado massimo nelle build e nei loadout, anche in quelli già pubblicati, se il nome è scritto per intero.',
+      'Nel form le arcane si cercano per nome o per effetto; si può sempre scrivere a mano.',
+    ],
+  },
+  {
     version: '1.7.0',
     date: '2026-12-31',
     changes: [
