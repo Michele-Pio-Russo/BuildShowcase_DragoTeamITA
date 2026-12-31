@@ -18,7 +18,7 @@ export default function PrivacyPage() {
       <div>
         <h1 className="text-2xl font-semibold text-slate-100 mb-1">Privacy</h1>
         <p className="text-slate-500">
-          Come l&apos;Archivio del Clan tratta i tuoi dati. In vigore dal 7 agosto 2026.
+          Come l&apos;Archivio del Clan tratta i tuoi dati. In vigore dal 7 agosto 2026, ultimo aggiornamento 29 dicembre 2026.
         </p>
       </div>
 
