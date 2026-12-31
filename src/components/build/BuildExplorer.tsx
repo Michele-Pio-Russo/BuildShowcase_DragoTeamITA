@@ -7,6 +7,7 @@ import type { Build, Category, Tag } from '@/lib/types';
 import { CATEGORY_LABELS } from '@/lib/types';
 import BuildCard from './BuildCard';
 import { authorName } from '@/lib/author';
+import { sanitizeSearch } from '@/lib/search';
 
 type ViewMode = 'griglia' | 'lista' | 'tabella';
 export type SortMode = 'recenti' | 'popolari' | 'salvate' | 'alfabetico';
@@ -59,8 +60,9 @@ export default function BuildExplorer({
         const cat = categories.find((c) => c.slug === categoryFilter);
         if (cat) query = query.eq('category_id', cat.id);
       }
-      if (search.trim()) {
-        query = query.or(`title.ilike.%${search}%,item_name.ilike.%${search}%`);
+      const text = sanitizeSearch(search);
+      if (text) {
+        query = query.or(`title.ilike.%${text}%,item_name.ilike.%${text}%`);
       }
 
       switch (sort) {

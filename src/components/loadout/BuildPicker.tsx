@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { sanitizeSearch } from '@/lib/search';
 import type { Build } from '@/lib/types';
 
 export default function BuildPicker({
@@ -30,8 +31,9 @@ export default function BuildPicker({
         .eq('status', 'pubblicata')
         .eq('category.slug', categorySlug)
         .limit(8);
-      if (query.trim()) {
-        q = q.or(`title.ilike.%${query}%,item_name.ilike.%${query}%`);
+      const text = sanitizeSearch(query);
+      if (text) {
+        q = q.or(`title.ilike.%${text}%,item_name.ilike.%${text}%`);
       }
       const { data } = await q;
       setResults((data as Build[]) ?? []);
