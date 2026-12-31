@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ArcaneIcon } from '@/components/build/Arcanes';
-import { arcanesForCategory, findArcanes, type Arcane } from '@/lib/arcanes';
+import { arcanesForCategory, findArcanes, removeArcane, type Arcane } from '@/lib/arcanes';
 
 /** Campo Arcane: testo libero come sempre, più una ricerca che aggiunge il nome esatto. */
 export default function ArcanePicker({
@@ -87,6 +87,15 @@ export default function ArcanePicker({
             <li key={a.slug} className="flex items-center gap-2 text-sm text-slate-300">
               <ArcaneIcon arcane={a} />
               {a.name}
+              <button
+                type="button"
+                onClick={() => onChange(removeArcane(value, a))}
+                aria-label={`Rimuovi ${a.name}`}
+                title="Rimuovi"
+                className="px-1 text-slate-500 hover:text-red-400"
+              >
+                ✕
+              </button>
             </li>
           ))}
         </ul>

@@ -10,6 +10,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.8.1',
+    date: '2026-12-31',
+    changes: ['Nel form ogni arcana scelta si toglie con la ✕.'],
+  },
+  {
     version: '1.8.0',
     date: '2026-12-31',
     changes: [

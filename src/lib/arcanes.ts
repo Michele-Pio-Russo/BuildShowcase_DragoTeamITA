@@ -34,6 +34,18 @@ export function findArcanes(text: string): { found: Arcane[]; onlyNames: boolean
   return { found: [...found], onlyNames: /^(?:[\s+,;&]|\be\b)*$/i.test(rest) };
 }
 
+/** Toglie un'arcana dal testo insieme al separatore vicino («+», «e», «oppure»…); il resto non cambia. */
+export function removeArcane(text: string, arcane: Arcane): string {
+  const pattern = new RegExp(`\\b(?:${NAMES})\\b`, 'gi');
+  const sep = '(?:[+,;&/]|\\b(?:e|o|oppure)\\b)';
+  return text
+    .replace(pattern, (m) => (BY_NAME.get(m.toLowerCase()) === arcane ? '\0' : m))
+    .replace(new RegExp(`\\s*${sep}\\s*\0`, 'gi'), '')
+    .replace(new RegExp(`\0\\s*${sep}\\s*`, 'gi'), '')
+    .replace(/\0/g, '')
+    .trim();
+}
+
 const PRIMARY = ['Primary', 'Bow', 'Shotgun', 'Kitgun'];
 const SECONDARY = ['Secondary', 'Kitgun'];
 const MELEE = ['Melee', 'Zaw'];
