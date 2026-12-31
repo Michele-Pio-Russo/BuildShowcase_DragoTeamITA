@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import type { Build, BuildExaltedLink, Category, RailjackData, Tag } from '@/lib/types';
@@ -9,6 +10,7 @@ import MarkdownText from '@/components/ui/MarkdownText';
 import RailjackFields from './RailjackFields';
 import { cleanRailjackData } from '@/lib/railjack';
 import { uploadErrorMessage, uploadImage } from '@/lib/upload';
+import { configsToRows, getModSlots, rowsToConfigs, type ModConfig } from '@/lib/mods';
 import ArcanePicker from '@/components/build/ArcanePicker';
 import FocusSchoolPicker from '@/components/build/FocusSchoolPicker';
 import ArchonShardPicker from './ArchonShardPicker';
@@ -17,6 +19,11 @@ import BuildPicker from '@/components/loadout/BuildPicker';
 import { getCategoryFieldFlags, getCategoryPlaceholders } from '@/lib/buildFields';
 
 type Step = 1 | 2 | 3 | 4;
+
+// Il catalogo delle mod pesa: si scarica solo quando si apre il compositore.
+const ModComposer = dynamic(() => import('./ModComposer'), {
+  loading: () => <p className="text-sm text-slate-500">Caricamento mod…</p>,
+});
 
 export default function BuildForm({ existingBuild }: { existingBuild?: Build }) {
   const supabase = createClient();
@@ -55,6 +62,8 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
         ? []
         : [{ key: crypto.randomUUID(), file: null, url: '', caption: '' }]
   );
+  const [modConfigs, setModConfigs] = useState<ModConfig[]>([]);
+  const [modMode, setModMode] = useState<'componi' | 'immagini'>(isEditing ? 'immagini' : 'componi');
   const [forma, setForma] = useState(existingBuild?.forma ?? '');
   const [stile, setStile] = useState(existingBuild?.stile ?? '');
   const [aura, setAura] = useState(existingBuild?.aura ?? '');
@@ -96,7 +105,12 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
           )
           .eq('build_id', existingBuild.id)
           .order('ordine');
-        const readError = tagsError ?? imagesError ?? exaltedError;
+        const { data: existingMods, error: modsError } = await supabase
+          .from('build_mods')
+          .select('*')
+          .eq('build_id', existingBuild.id)
+          .order('ordine');
+        const readError = tagsError ?? imagesError ?? exaltedError ?? modsError;
         if (readError) {
           setLoadError(readError.message);
           return;
@@ -112,6 +126,10 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
               caption: mi.caption ?? '',
             }))
           );
+        }
+        if (existingMods && existingMods.length > 0) {
+          setModConfigs(rowsToConfigs(existingMods));
+          setModMode('componi');
         }
         setExaltedBuilds(
           ((existingExalted ?? []) as BuildExaltedLink[])
@@ -150,6 +168,26 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
   const selectedCategory = categories.find((c) => c.id === categoryId);
   const fieldFlags = getCategoryFieldFlags(selectedCategory?.slug);
   const placeholders = getCategoryPlaceholders(selectedCategory?.slug);
+
+  const modSlots = getModSlots(selectedCategory?.slug);
+
+  // Aura, Exilus e Stile restano anche come testo (app e loadout leggono quello): seguono la prima
+  // configurazione, ma solo finché l'utente non ha scritto altro nel campo.
+  function changeModConfigs(next: ModConfig[]) {
+    const names = (config: ModConfig | undefined, slots: string[]) =>
+      slots.map((s) => config?.mods[s]?.name).filter(Boolean).join(' + ');
+    const fields: [string[], string, (v: string) => void][] = [
+      [['Aura', 'Aura 2'], aura, setAura],
+      [['Exilus'], exilus, setExilus],
+      [['Stile'], stile, setStile],
+    ];
+    for (const [slots, text, setText] of fields) {
+      const before = names(modConfigs[0], slots);
+      const after = names(next[0], slots);
+      if (before !== after && (text.trim() === '' || text === before)) setText(after);
+    }
+    setModConfigs(next);
+  }
 
   function toggleTag(name: string) {
     setSelectedTags((prev) =>
@@ -241,6 +279,21 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
       }))
     );
     if (ins.error) throw ins.error;
+  }
+
+  // Prima si aggiungono le righe nuove e poi si tolgono le vecchie: se qualcosa fallisce, le mod già salvate restano.
+  async function syncMods(buildId: string, configs: ModConfig[]) {
+    const rows = configsToRows(configs, buildId);
+    let ids: string[] = [];
+    if (rows.length > 0) {
+      const add = await supabase.from('build_mods').insert(rows).select('id');
+      if (add.error) throw add.error;
+      ids = (add.data ?? []).map((r) => r.id as string);
+    }
+    let remove = supabase.from('build_mods').delete().eq('build_id', buildId);
+    if (ids.length > 0) remove = remove.not('id', 'in', `(${ids.join(',')})`);
+    const del = await remove;
+    if (del.error) throw del.error;
   }
 
   // Prima si aggiunge e poi si toglie: se qualcosa fallisce, i collegamenti già presenti restano.
@@ -358,14 +411,15 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
     try {
       await syncTags(buildId, selectedTags);
       await syncModImages(buildId, uploadedModImages);
+      await syncMods(buildId, modConfigs);
       await syncExaltedLinks(
         buildId,
         fieldFlags.showExaltedLinks ? exaltedBuilds.map((b) => b.id) : []
       );
     } catch (e) {
-      console.error('Errore tag, screenshot o armi Exalted:', e);
+      console.error('Errore tag, mod, screenshot o armi Exalted:', e);
       setError(
-        `Build salvata, ma tag, screenshot o armi Exalted no (${(e as { message?: string }).message ?? 'errore'}). Salva di nuovo per riprovare.`
+        `Build salvata, ma tag, mod, screenshot o armi Exalted no (${(e as { message?: string }).message ?? 'errore'}). Salva di nuovo per riprovare.`
       );
       setSaving(false);
       return;
@@ -383,6 +437,8 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
     { n: 4, label: 'Anteprima' },
   ];
 
+  const placedMods = modConfigs.reduce((n, c) => n + Object.keys(c.mods).length, 0);
+  const attachedImages = modImages.filter((m) => m.file || m.url).length;
   const mainImagePreview = imageFile ? URL.createObjectURL(imageFile) : imageUrl;
 
   if (!showForm) {
@@ -528,53 +584,89 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
       {step === 2 && (
         <div className="card p-5 space-y-5">
           <div>
-            <label className="text-sm text-slate-300 mb-2 block">Configurazione mod</label>
-            <p className="text-xs text-slate-500 mb-3">
-              Carica uno o più screenshot (es. build diverse per situazioni diverse), ognuno con la
-              sua didascalia — come quando pubblichi build su Discord.
-            </p>
-            <div className="space-y-4">
-              {modImages.map((entry, idx) => (
-                <div key={entry.key} className="border border-base-600 rounded-lg p-3 space-y-2">
-                  {(entry.file || entry.url) && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={entry.file ? URL.createObjectURL(entry.file) : entry.url}
-                      alt={`Screenshot mod ${idx + 1}`}
-                      className="w-full max-h-64 object-contain rounded-lg bg-base-900"
-                    />
-                  )}
-                  <input
-                    className="input-base"
-                    value={entry.url}
-                    onChange={(e) => updateModImageUrl(entry.key, e.target.value)}
-                    placeholder="https://…"
-                  />
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => updateModImageFile(entry.key, e.target.files?.[0] ?? null)}
-                    className="text-xs text-slate-400"
-                  />
-                  <input
-                    className="input-base"
-                    value={entry.caption}
-                    onChange={(e) => updateModImageCaption(entry.key, e.target.value)}
-                    placeholder='Didascalia (es. "Build A — per il corrosivo")'
-                  />
+            <p className="text-sm text-slate-300 mb-2">Configurazione mod</p>
+            {modSlots && (
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                {(
+                  [
+                    ['componi', 'Componi con le mod'],
+                    ['immagini', 'Carica immagini'],
+                  ] as const
+                ).map(([mode, label]) => (
                   <button
+                    key={mode}
                     type="button"
-                    onClick={() => removeModImage(entry.key)}
-                    className="text-xs text-red-400 hover:underline"
+                    aria-pressed={modMode === mode}
+                    onClick={() => setModMode(mode)}
+                    className={`px-3 py-1.5 rounded-lg text-sm border ${
+                      modMode === mode
+                        ? 'bg-accent-500/15 border-accent-500/40 text-accent-300'
+                        : 'border-base-600 text-slate-400'
+                    }`}
                   >
-                    Rimuovi immagine
+                    {label}
                   </button>
+                ))}
+                <span className="text-xs text-slate-500">Puoi usarli anche insieme.</span>
+              </div>
+            )}
+            {modSlots && modMode === 'componi' ? (
+              <ModComposer
+                categorySlug={selectedCategory?.slug}
+                slots={modSlots}
+                value={modConfigs}
+                onChange={changeModConfigs}
+              />
+            ) : (
+              <>
+                <p className="text-xs text-slate-500 mb-3">
+                  Carica uno o più screenshot (es. build diverse per situazioni diverse), ognuno con la
+                  sua didascalia — come quando pubblichi build su Discord.
+                </p>
+                <div className="space-y-4">
+                  {modImages.map((entry, idx) => (
+                    <div key={entry.key} className="border border-base-600 rounded-lg p-3 space-y-2">
+                      {(entry.file || entry.url) && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={entry.file ? URL.createObjectURL(entry.file) : entry.url}
+                          alt={`Screenshot mod ${idx + 1}`}
+                          className="w-full max-h-64 object-contain rounded-lg bg-base-900"
+                        />
+                      )}
+                      <input
+                        className="input-base"
+                        value={entry.url}
+                        onChange={(e) => updateModImageUrl(entry.key, e.target.value)}
+                        placeholder="https://…"
+                      />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => updateModImageFile(entry.key, e.target.files?.[0] ?? null)}
+                        className="text-xs text-slate-400"
+                      />
+                      <input
+                        className="input-base"
+                        value={entry.caption}
+                        onChange={(e) => updateModImageCaption(entry.key, e.target.value)}
+                        placeholder='Didascalia (es. "Build A — per il corrosivo")'
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeModImage(entry.key)}
+                        className="text-xs text-red-400 hover:underline"
+                      >
+                        Rimuovi immagine
+                      </button>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <button type="button" onClick={addModImageSlot} className="btn-secondary mt-3">
-              + Aggiungi immagine
-            </button>
+                <button type="button" onClick={addModImageSlot} className="btn-secondary mt-3">
+                  + Aggiungi immagine
+                </button>
+              </>
+            )}
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-base-700">
@@ -753,8 +845,9 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
             ))}
           </div>
           <p className="text-xs text-slate-500">
-            {modImages.length > 0
-              ? `${modImages.length} screenshot configurazione mod allegati`
+            {placedMods > 0 && `${placedMods} mod composte · `}
+            {attachedImages > 0
+              ? `${attachedImages} screenshot configurazione mod allegati`
               : 'Nessuno screenshot mod caricato'}
           </p>
           {fieldFlags.showExaltedLinks && exaltedBuilds.length > 0 && (

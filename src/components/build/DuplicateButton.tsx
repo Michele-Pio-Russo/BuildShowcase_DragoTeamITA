@@ -59,14 +59,7 @@ export default function DuplicateButton({ build, mods }: { build: Build; mods: B
     let incomplete = false;
     if (mods.length) {
       const { error: modsError } = await supabase.from('build_mods').insert(
-        mods.map((m) => ({
-          build_id: newBuild.id,
-          mod_name: m.mod_name,
-          rank: m.rank,
-          slot: m.slot,
-          note: m.note,
-          ordine: m.ordine,
-        }))
+        mods.map(({ id: _id, ...mod }) => ({ ...mod, build_id: newBuild.id }))
       );
       if (modsError) incomplete = true;
     }

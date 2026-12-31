@@ -10,6 +10,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.10.0',
+    date: '2026-12-31',
+    changes: [
+      'Le build si possono comporre con le singole mod: scegli la carta per ogni slot, il grado e la polarità.',
+      'Una build può avere più configurazioni, ognuna con il suo nome.',
+      'Gli screenshot si caricano come prima, anche insieme alle mod. Per il Railjack restano solo gli screenshot.',
+    ],
+  },
+  {
     version: '1.9.0',
     date: '2026-12-31',
     changes: [

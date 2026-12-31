@@ -22,6 +22,7 @@ import ZoomImage from '@/components/ui/ZoomImage';
 import Arcanes from '@/components/build/Arcanes';
 import FocusSchools from '@/components/build/FocusSchools';
 import ArchonShards from '@/components/build/ArchonShards';
+import ModConfigs from '@/components/build/ModConfigs';
 import RailjackSection from '@/components/build/RailjackSection';
 import LinkedBuild from '@/components/loadout/LinkedBuild';
 import { getCategoryFieldFlags } from '@/lib/buildFields';
@@ -114,6 +115,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
   // conteggio visualizzazioni (fire and forget)
   supabase.rpc('increment_views', { p_build_id: build.id }).then();
 
+  const composedMods = (mods ?? []) as BuildMod[];
   const tags = (buildTags?.map((t: any) => t.tag).filter(Boolean) ?? []) as Tag[];
 
   const statLabels: Record<string, string> = {
@@ -170,7 +172,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
               <Link href={`/build/${build.id}/edit`} className="btn-secondary">
                 Modifica
               </Link>
-              <DuplicateButton build={build} mods={(mods as BuildMod[]) ?? []} />
+              <DuplicateButton build={build} mods={composedMods} />
             </>
           )}
           {showDelete && <DeleteButton table="builds" id={build.id} title={build.title} returnTo="/build" />}
@@ -223,9 +225,16 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
 
       <RailjackSection data={build.railjack} />
 
-      {modImages && modImages.length > 0 ? (
+      {composedMods.length > 0 && (
         <section className="mb-6">
           <h2 className="text-lg font-medium text-slate-100 mb-2">Configurazione mod</h2>
+          <ModConfigs mods={composedMods} />
+        </section>
+      )}
+
+      {modImages && modImages.length > 0 ? (
+        <section className="mb-6">
+          <h2 className="text-lg font-medium text-slate-100 mb-2">{composedMods.length > 0 ? 'Screenshot mod' : 'Configurazione mod'}</h2>
           <div className="space-y-4">
             {(modImages as BuildModImage[]).map((mi) => (
               <div key={mi.id} className="w-fit max-w-full mx-auto">
@@ -241,42 +250,14 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
         </section>
       ) : build.mods_image_url ? (
         <section className="mb-6">
-          <h2 className="text-lg font-medium text-slate-100 mb-2">Configurazione mod</h2>
+          <h2 className="text-lg font-medium text-slate-100 mb-2">{composedMods.length > 0 ? 'Screenshot mod' : 'Configurazione mod'}</h2>
           <ZoomImage
             src={build.mods_image_url}
             alt="Configurazione mod"
             className="block mx-auto max-w-full max-h-[32rem] w-auto h-auto rounded-xl border border-base-600"
           />
         </section>
-      ) : (
-        mods && mods.length > 0 && (
-        <section className="mb-6">
-          <h2 className="text-lg font-medium text-slate-100 mb-2">Mod</h2>
-          <div className="card overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="text-xs text-slate-500 bg-base-700/40">
-                <tr>
-                  <th className="text-left px-4 py-2 font-medium">Mod</th>
-                  <th className="text-left px-4 py-2 font-medium">Slot</th>
-                  <th className="text-left px-4 py-2 font-medium">Rank</th>
-                  <th className="text-left px-4 py-2 font-medium">Note</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-base-700">
-                {(mods as BuildMod[]).map((m) => (
-                  <tr key={m.id}>
-                    <td className="px-4 py-2 text-slate-100">{m.mod_name}</td>
-                    <td className="px-4 py-2 text-slate-400">{m.slot ?? '—'}</td>
-                    <td className="px-4 py-2 text-slate-400">{m.rank ?? '—'}</td>
-                    <td className="px-4 py-2 text-slate-400">{m.note ?? ''}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-        )
-      )}
+      ) : null}
 
       {build.stats && Object.keys(build.stats).length > 0 && (
         <section className="mb-6">

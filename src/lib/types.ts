@@ -31,6 +31,11 @@ export interface BuildMod {
   slot: string | null;
   note: string | null;
   ordine: number;
+  // Dalla migrazione 0024: una build può avere più configurazioni.
+  config: number;
+  config_name: string | null;
+  /** Polarità dello slot. */
+  polarity: string | null;
 }
 
 export interface BuildModImage {
