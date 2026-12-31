@@ -6,6 +6,7 @@ import type { Loadout, LoadoutWeapon, WeaponSlot } from '@/lib/types';
 import { SLOT_LABELS, VEHICLE_SLOTS, WEAPON_SLOTS } from '@/lib/types';
 import MarkdownText from '@/components/ui/MarkdownText';
 import Prop from '@/components/ui/Prop';
+import ZoomImage from '@/components/ui/ZoomImage';
 import FavoriteButton from '@/components/build/FavoriteButton';
 import CommentSection from '@/components/comments/CommentSection';
 import LinkedBuild from '@/components/loadout/LinkedBuild';
@@ -68,11 +69,13 @@ export default async function LoadoutDetailPage({ params }: { params: Promise<{ 
 
       {loadout.image_url && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={loadout.image_url}
-          alt={loadout.title}
-          className="block mx-auto max-w-full max-h-96 w-auto h-auto rounded-xl border border-base-600 mb-5"
-        />
+        <div className="mb-5">
+          <ZoomImage
+            src={loadout.image_url}
+            alt={loadout.title}
+            className="block mx-auto max-w-full max-h-96 w-auto h-auto rounded-xl border border-base-600"
+          />
+        </div>
       )}
 
       <div className="flex flex-wrap items-start justify-between gap-3 mb-6">

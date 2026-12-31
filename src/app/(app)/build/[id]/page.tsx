@@ -10,6 +10,7 @@ import DeleteButton from '@/components/ui/DeleteButton';
 import CommentSection from '@/components/comments/CommentSection';
 import MarkdownText from '@/components/ui/MarkdownText';
 import Prop from '@/components/ui/Prop';
+import ZoomImage from '@/components/ui/ZoomImage';
 import RailjackSection from '@/components/build/RailjackSection';
 import { authorName } from '@/lib/author';
 
@@ -82,11 +83,13 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
 
       {build.image_url && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={build.image_url}
-          alt={build.title}
-          className="block mx-auto max-w-full max-h-96 w-auto h-auto rounded-xl border border-base-600 mb-5"
-        />
+        <div className="mb-5">
+          <ZoomImage
+            src={build.image_url}
+            alt={build.title}
+            className="block mx-auto max-w-full max-h-96 w-auto h-auto rounded-xl border border-base-600"
+          />
+        </div>
       )}
 
       <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
@@ -169,8 +172,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
             {(modImages as BuildModImage[]).map((mi) => (
               <div key={mi.id} className="w-fit max-w-full mx-auto">
                 {mi.caption && <p className="text-sm text-slate-400 mb-1.5">{mi.caption}</p>}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <ZoomImage
                   src={mi.image_url}
                   alt={mi.caption ?? 'Configurazione mod'}
                   className="block max-w-full max-h-[32rem] w-auto h-auto rounded-xl border border-base-600"
@@ -182,8 +184,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
       ) : build.mods_image_url ? (
         <section className="mb-6">
           <h2 className="text-lg font-medium text-slate-100 mb-2">Configurazione mod</h2>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <ZoomImage
             src={build.mods_image_url}
             alt="Configurazione mod"
             className="block mx-auto max-w-full max-h-[32rem] w-auto h-auto rounded-xl border border-base-600"
