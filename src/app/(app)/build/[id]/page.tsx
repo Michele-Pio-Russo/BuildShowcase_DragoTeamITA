@@ -7,7 +7,6 @@ import FavoriteButton from '@/components/build/FavoriteButton';
 import DuplicateButton from '@/components/build/DuplicateButton';
 import DeleteBuildButton from '@/components/build/DeleteBuildButton';
 import CommentSection from '@/components/comments/CommentSection';
-import { preserveLineBreaks } from '@/lib/markdown';
 import MarkdownText from '@/components/ui/MarkdownText';
 import RailjackSection from '@/components/build/RailjackSection';
 import { authorName } from '@/lib/author';

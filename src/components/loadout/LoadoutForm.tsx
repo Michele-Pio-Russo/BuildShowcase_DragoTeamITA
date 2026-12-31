@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import type { Build, Loadout, LoadoutWeapon, WeaponSlot } from '@/lib/types';
 import { SLOT_LABELS, VEHICLE_SLOTS, WEAPON_SLOTS } from '@/lib/types';
-import { preserveLineBreaks } from '@/lib/markdown';
 import MarkdownText from '@/components/ui/MarkdownText';
 import BuildPicker from './BuildPicker';
 
@@ -109,10 +108,6 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
 
   function removeWeapon(id: string) {
     setWeapons((prev) => prev.filter((w) => w.id !== id));
-  }
-
-  function updateWeaponSlot(id: string, slot: WeaponSlot) {
-    setWeapons((prev) => prev.map((w) => (w.id === id ? { ...w, slot, build: null, itemName: '' } : w)));
   }
 
   function updateWeaponMode(id: string, mode: LinkMode) {
@@ -267,11 +262,7 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
           .map((w) => (
             <div key={w.id} className="flex items-center gap-2">
               <div className="flex-1 min-w-0">
-                <ModeToggle
-                  mode={w.mode}
-                  onChange={(m) => updateWeaponMode(w.id, m)}
-                  compact
-                />
+                <ModeToggle mode={w.mode} onChange={(m) => updateWeaponMode(w.id, m)} />
                 <div className="mt-1">
                   {w.mode === 'build' ? (
                     <BuildPicker
@@ -550,11 +541,9 @@ function MiniProp({ label, value }: { label: string; value: string }) {
 function ModeToggle({
   mode,
   onChange,
-  compact,
 }: {
   mode: LinkMode;
   onChange: (m: LinkMode) => void;
-  compact?: boolean;
 }) {
   return (
     <div className="flex gap-1">

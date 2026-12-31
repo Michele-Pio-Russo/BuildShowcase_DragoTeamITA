@@ -83,7 +83,3 @@ export function cleanRailjackData(data: RailjackData | null | undefined): Railja
   if (crew.length) result.crew = crew;
   return Object.keys(result).length ? result : null;
 }
-
-export function hasRailjackData(data: RailjackData | null | undefined): boolean {
-  return cleanRailjackData(data) !== null;
-}
