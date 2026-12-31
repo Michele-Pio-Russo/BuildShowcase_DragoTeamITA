@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { canDelete, canEdit } from '@/lib/roles';
 import { getSession } from '@/lib/supabase/session';
-import type { Build, BuildMod, BuildModImage, BuildHistoryEntry, Tag } from '@/lib/types';
+import type { Build, BuildMod, BuildModImage, BuildHistoryEntry, Loadout, Tag } from '@/lib/types';
 import { CATEGORY_LABELS } from '@/lib/types';
 import FavoriteButton from '@/components/build/FavoriteButton';
 import DuplicateButton from '@/components/build/DuplicateButton';
@@ -32,8 +32,15 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
   const showEdit = canEdit(role);
   const showDelete = canDelete(role, build.author_id, user?.id);
 
-  const [{ data: mods }, { data: modImages }, { data: buildTags }, { data: history }, { data: favorite }] =
-    await Promise.all([
+  const [
+    { data: mods },
+    { data: modImages },
+    { data: buildTags },
+    { data: history },
+    { data: favorite },
+    { data: mainLoadouts },
+    { data: weaponLoadouts },
+  ] = await Promise.all([
       supabase.from('build_mods').select('*').eq('build_id', build.id).order('ordine'),
       supabase.from('build_mod_images').select('*').eq('build_id', build.id).order('ordine'),
       supabase.from('build_tags').select('tag:tags(*)').eq('build_id', build.id),
@@ -51,7 +58,32 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
             .eq('build_id', build.id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
+      // loadout che usano questa build come Warframe o companion...
+      supabase
+        .from('loadouts')
+        .select('id, title, status')
+        .or(
+          `warframe_build_id.eq.${build.id},companion_build_id.eq.${build.id},companion_weapon_build_id.eq.${build.id}`
+        ),
+      // ...oppure come arma o veicolo
+      supabase
+        .from('loadout_weapons')
+        .select('loadout:loadouts(id, title, status)')
+        .eq('build_id', build.id),
     ]);
+
+  // Un loadout può usare la stessa build più volte: compare una volta sola.
+  type LoadoutRef = Pick<Loadout, 'id' | 'title' | 'status'>;
+  const usedIn = Array.from(
+    new Map(
+      [
+        ...((mainLoadouts ?? []) as LoadoutRef[]),
+        ...((weaponLoadouts ?? []) as any[]).map((w) => w.loadout as LoadoutRef | null),
+      ]
+        .filter((l): l is LoadoutRef => !!l)
+        .map((l) => [l.id, l])
+    ).values()
+  );
 
   // conteggio visualizzazioni (fire and forget)
   supabase.rpc('increment_views', { p_build_id: build.id }).then();
@@ -233,6 +265,24 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
                   </div>
                 )
             )}
+          </div>
+        </section>
+      )}
+
+      {usedIn.length > 0 && (
+        <section className="mb-6">
+          <h2 className="text-lg font-medium text-slate-100 mb-2">Usata nei loadout</h2>
+          <div className="card divide-y divide-base-700">
+            {usedIn.map((l) => (
+              <Link
+                key={l.id}
+                href={`/loadout/${l.id}`}
+                className="block px-4 py-2 text-sm text-slate-200 hover:text-accent-300"
+              >
+                {l.title}
+                {l.status === 'bozza' && <span className="text-slate-500"> (bozza)</span>}
+              </Link>
+            ))}
           </div>
         </section>
       )}

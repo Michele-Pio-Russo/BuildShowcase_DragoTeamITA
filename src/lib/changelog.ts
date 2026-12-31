@@ -10,6 +10,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.5.0',
+    date: '2026-12-31',
+    changes: [
+      'Nella scheda di una build compaiono i loadout che la usano.',
+      'Nuova pagina «Guida» per orientarsi nel sito.',
+    ],
+  },
+  {
     version: '1.4.5',
     date: '2026-12-31',
     changes: ['Le immagini di build e loadout si ingrandiscono con un clic.'],

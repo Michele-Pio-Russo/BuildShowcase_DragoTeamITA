@@ -62,6 +62,9 @@ export default function Sidebar({ profile }: { profile: Profile }) {
           <Link href="/preferiti" className={linkClass('/preferiti')}>
             <span>★</span> Preferiti
           </Link>
+          <Link href="/guida" className={linkClass('/guida')}>
+            <span>?</span> Guida
+          </Link>
         </div>
 
         {isAdmin(profile.role) && (
