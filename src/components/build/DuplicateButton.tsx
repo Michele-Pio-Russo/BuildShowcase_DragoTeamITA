@@ -36,6 +36,8 @@ export default function DuplicateButton({ build, mods }: { build: Build; mods: B
         exilus: build.exilus,
         arcane: build.arcane,
         focus_school: build.focus_school,
+        archon_shards: build.archon_shards,
+        mods_image_url: build.mods_image_url,
         stats: build.stats,
       })
       .select()
@@ -73,6 +75,13 @@ export default function DuplicateButton({ build, mods }: { build: Build; mods: B
           ordine: mi.ordine,
         }))
       );
+    }
+
+    const { data: tagLinks } = await supabase.from('build_tags').select('tag_id').eq('build_id', build.id);
+    if (tagLinks?.length) {
+      await supabase
+        .from('build_tags')
+        .insert(tagLinks.map((t) => ({ build_id: newBuild.id, tag_id: t.tag_id })));
     }
 
     router.push(`/build/${newBuild.id}/edit`);
