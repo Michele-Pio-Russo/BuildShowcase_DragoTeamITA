@@ -13,6 +13,9 @@ import Prop from '@/components/ui/Prop';
 import RailjackSection from '@/components/build/RailjackSection';
 import { authorName } from '@/lib/author';
 
+// Le date sono rese dal server (su Vercel in UTC): si mostrano sempre in ora italiana.
+const ROMA = { timeZone: 'Europe/Rome' };
+
 export default async function BuildDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, user, role } = await getSession();
@@ -117,8 +120,8 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
       <div className="card p-4 my-5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
         <Prop label="Autore" value={authorName(build.author_id, build.author)} />
         <Prop label="Stato" value={build.status === 'pubblicata' ? 'Pubblicata' : 'Bozza'} />
-        <Prop label="Creata" value={new Date(build.created_at).toLocaleDateString('it-IT')} />
-        <Prop label="Aggiornata" value={new Date(build.updated_at).toLocaleDateString('it-IT')} />
+        <Prop label="Creata" value={new Date(build.created_at).toLocaleDateString('it-IT', ROMA)} />
+        <Prop label="Aggiornata" value={new Date(build.updated_at).toLocaleDateString('it-IT', ROMA)} />
         {build.forma && <Prop label="Forma" value={build.forma} />}
         {build.stile && <Prop label="Stile" value={build.stile} />}
         {build.reattore && <Prop label="Reattore/Catalizzatore" value="Sì" />}
@@ -241,7 +244,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
               <div key={h.id} className="px-4 py-2 text-sm flex justify-between">
                 <span className="text-slate-300">{authorName(h.editor_id, h.editor)}</span>
                 <span className="text-slate-500">
-                  {new Date(h.changed_at).toLocaleString('it-IT')}
+                  {new Date(h.changed_at).toLocaleString('it-IT', ROMA)}
                 </span>
               </div>
             ))}
