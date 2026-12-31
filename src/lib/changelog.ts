@@ -10,6 +10,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.4.4',
+    date: '2026-12-31',
+    changes: [
+      'Se salvando una build non si riescono a registrare tag o screenshot, ora compare un avviso e riprovando non si crea una copia.',
+      'In modifica non si salva finché tag, screenshot, armi e veicoli non sono stati caricati, così non si cancellano.',
+      'Duplica, preferiti, eliminazione dei commenti e gestione utenti avvisano quando l\'azione non riesce.',
+      'Le date e lo storico nella scheda build sono in ora italiana.',
+    ],
+  },
+  {
     version: '1.4.3',
     date: '2026-12-31',
     changes: [
