@@ -7,6 +7,7 @@ import type { Build, Loadout, LoadoutWeapon, WeaponSlot } from '@/lib/types';
 import { SLOT_LABELS, VEHICLE_SLOTS, WEAPON_SLOTS } from '@/lib/types';
 import MarkdownText from '@/components/ui/MarkdownText';
 import Prop from '@/components/ui/Prop';
+import { uploadErrorMessage, uploadImage } from '@/lib/upload';
 import BuildPicker from './BuildPicker';
 
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
@@ -123,19 +124,6 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
     setWeapons((prev) => prev.map((w) => (w.id === id ? { ...w, itemName } : w)));
   }
 
-  async function uploadImageIfNeeded(): Promise<string | null> {
-    if (!imageFile) return imageUrl || null;
-    const ext = imageFile.name.split('.').pop();
-    const path = `loadout-${crypto.randomUUID()}.${ext}`;
-    const { error: uploadError } = await supabase.storage.from('build-images').upload(path, imageFile);
-    if (uploadError) {
-      setError('Errore nel caricamento immagine: ' + uploadError.message);
-      return null;
-    }
-    const { data } = supabase.storage.from('build-images').getPublicUrl(path);
-    return data.publicUrl;
-  }
-
   async function persist(status: 'bozza' | 'pubblicata') {
     setError(null);
     if (!title.trim()) {
@@ -159,7 +147,15 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
       return;
     }
 
-    const finalImageUrl = await uploadImageIfNeeded();
+    // Prima l'immagine: se il caricamento fallisce, sul database non cambia nulla.
+    let finalImageUrl: string | null;
+    try {
+      finalImageUrl = imageFile ? await uploadImage(supabase, imageFile, 'loadout-') : imageUrl || null;
+    } catch (e) {
+      setError(uploadErrorMessage(e));
+      setSaving(false);
+      return;
+    }
 
     const payload = {
       title: title.trim(),

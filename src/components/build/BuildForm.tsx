@@ -8,6 +8,7 @@ import { CATEGORY_LABELS } from '@/lib/types';
 import MarkdownText from '@/components/ui/MarkdownText';
 import RailjackFields from './RailjackFields';
 import { cleanRailjackData } from '@/lib/railjack';
+import { uploadErrorMessage, uploadImage } from '@/lib/upload';
 import ArchonShardPicker from './ArchonShardPicker';
 import BuildTypePicker from './BuildTypePicker';
 import { getCategoryFieldFlags, getCategoryPlaceholders } from '@/lib/buildFields';
@@ -135,21 +136,6 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
     setTagInput('');
   }
 
-  async function uploadImageIfNeeded(): Promise<string | null> {
-    if (!imageFile) return imageUrl || null;
-    const ext = imageFile.name.split('.').pop();
-    const path = `${crypto.randomUUID()}.${ext}`;
-    const { error: uploadError } = await supabase.storage
-      .from('build-images')
-      .upload(path, imageFile);
-    if (uploadError) {
-      setError('Errore nel caricamento immagine: ' + uploadError.message);
-      return null;
-    }
-    const { data } = supabase.storage.from('build-images').getPublicUrl(path);
-    return data.publicUrl;
-  }
-
   function addModImageSlot() {
     setModImages((prev) => [...prev, { key: crypto.randomUUID(), file: null, url: '', caption: '' }]);
   }
@@ -175,21 +161,8 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
   async function uploadModImages(): Promise<{ url: string; caption: string }[]> {
     const results: { url: string; caption: string }[] = [];
     for (const entry of modImages) {
-      if (entry.file) {
-        const ext = entry.file.name.split('.').pop();
-        const path = `mods-${crypto.randomUUID()}.${ext}`;
-        const { error: uploadError } = await supabase.storage
-          .from('build-images')
-          .upload(path, entry.file);
-        if (uploadError) {
-          setError('Errore nel caricamento di uno screenshot mod: ' + uploadError.message);
-          continue;
-        }
-        const { data } = supabase.storage.from('build-images').getPublicUrl(path);
-        results.push({ url: data.publicUrl, caption: entry.caption });
-      } else if (entry.url) {
-        results.push({ url: entry.url, caption: entry.caption });
-      }
+      const url = entry.file ? await uploadImage(supabase, entry.file, 'mods-') : entry.url;
+      if (url) results.push({ url, caption: entry.caption });
     }
     return results;
   }
@@ -212,7 +185,17 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
       return;
     }
 
-    const finalImageUrl = await uploadImageIfNeeded();
+    // Prima tutte le immagini: se un caricamento fallisce, sul database non cambia nulla.
+    let finalImageUrl: string | null;
+    let uploadedModImages: { url: string; caption: string }[];
+    try {
+      finalImageUrl = imageFile ? await uploadImage(supabase, imageFile) : imageUrl || null;
+      uploadedModImages = await uploadModImages();
+    } catch (e) {
+      setError(uploadErrorMessage(e));
+      setSaving(false);
+      return;
+    }
 
     const payload = {
       title: title.trim(),
@@ -291,7 +274,6 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
     }
 
     // galleria immagini mod: sostituisco tutte le voci con quelle correnti
-    const uploadedModImages = await uploadModImages();
     await supabase.from('build_mod_images').delete().eq('build_id', buildId);
     if (uploadedModImages.length > 0) {
       await supabase.from('build_mod_images').insert(
