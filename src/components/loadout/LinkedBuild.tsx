@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Build } from '@/lib/types';
 
-/** Elemento di un loadout: collegamento alla build, oppure solo il nome se non ce n'è una. */
+/** Collegamento a una build, oppure solo il nome se non ce n'è una. loadoutId serve al percorso in alto. */
 export default function LinkedBuild({
   build,
   name,
@@ -9,7 +9,7 @@ export default function LinkedBuild({
 }: {
   build: Build | null | undefined;
   name: string | null;
-  loadoutId: string;
+  loadoutId?: string;
 }) {
   if (!build) {
     return (
@@ -20,7 +20,7 @@ export default function LinkedBuild({
   }
   return (
     <Link
-      href={`/build/${build.id}?fromLoadout=${loadoutId}`}
+      href={loadoutId ? `/build/${build.id}?fromLoadout=${loadoutId}` : `/build/${build.id}`}
       className="card px-4 py-3 flex items-center justify-between hover:border-accent-500/40 transition-colors"
     >
       <div>

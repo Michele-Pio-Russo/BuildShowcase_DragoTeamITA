@@ -107,6 +107,14 @@ export interface Build {
   is_favorite?: boolean;
 }
 
+/** Collegamento da una build Warframe a una build «Arma Exalted» (tabella build_exalted_links). */
+export interface BuildExaltedLink {
+  build_id: string;
+  exalted_build_id: string;
+  ordine: number;
+  exalted?: Build | null;
+}
+
 export interface Comment {
   id: string;
   build_id: string | null;

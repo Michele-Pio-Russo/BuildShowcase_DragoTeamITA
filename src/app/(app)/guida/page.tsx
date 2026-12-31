@@ -48,6 +48,7 @@ export default async function GuidaPage() {
         <li>Con «Salva» la aggiungi ai preferiti.</li>
         <li>In fondo puoi lasciare un commento ed eliminare i tuoi.</li>
         <li>Nella build trovi i loadout che la usano; nel loadout apri le singole build.</li>
+        <li>Nelle build Warframe trovi anche le build dell&apos;arma Exalted, se collegate.</li>
       </Section>
 
       {canEdit(role) && (
@@ -57,6 +58,10 @@ export default async function GuidaPage() {
           </li>
           <li>
             <Go href="/loadout/nuovo">Nuovo loadout</Go>: serve una build Warframe già pubblicata.
+          </li>
+          <li>
+            In una build Warframe, al passo «Mod &amp; Forma», puoi collegare una o più build «Arma
+            Exalted» già pubblicate.
           </li>
           <li>«Salva bozza» la tiene fuori dagli elenchi; «Pubblica» la mostra a tutti.</li>
           <li>Nella scheda trovi «Modifica», «Duplica» (solo build) ed «Elimina».</li>

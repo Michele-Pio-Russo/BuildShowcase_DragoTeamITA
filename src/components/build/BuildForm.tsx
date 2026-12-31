@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import type { Build, Category, RailjackData, Tag } from '@/lib/types';
+import type { Build, BuildExaltedLink, Category, RailjackData, Tag } from '@/lib/types';
 import { CATEGORY_LABELS } from '@/lib/types';
 import MarkdownText from '@/components/ui/MarkdownText';
 import RailjackFields from './RailjackFields';
@@ -11,6 +11,7 @@ import { cleanRailjackData } from '@/lib/railjack';
 import { uploadErrorMessage, uploadImage } from '@/lib/upload';
 import ArchonShardPicker from './ArchonShardPicker';
 import BuildTypePicker from './BuildTypePicker';
+import BuildPicker from '@/components/loadout/BuildPicker';
 import { getCategoryFieldFlags, getCategoryPlaceholders } from '@/lib/buildFields';
 
 type Step = 1 | 2 | 3 | 4;
@@ -25,7 +26,7 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
   const [error, setError] = useState<string | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [allTags, setAllTags] = useState<Tag[]>([]);
-  // In modifica tag e galleria vanno letti prima di poter salvare, altrimenti si cancellano.
+  // In modifica tag, galleria e armi Exalted vanno letti prima di poter salvare, altrimenti si cancellano.
   const [existingLoaded, setExistingLoaded] = useState(!isEditing);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -60,6 +61,7 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
   const [focusSchool, setFocusSchool] = useState(existingBuild?.focus_school ?? '');
   const [archonShards, setArchonShards] = useState(existingBuild?.archon_shards ?? '');
   const [railjack, setRailjack] = useState<RailjackData>(existingBuild?.railjack ?? {});
+  const [exaltedBuilds, setExaltedBuilds] = useState<Build[]>([]);
 
   // Step 3
   const [description, setDescription] = useState(existingBuild?.description_md ?? '');
@@ -85,7 +87,14 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
           .select('*')
           .eq('build_id', existingBuild.id)
           .order('ordine');
-        const readError = tagsError ?? imagesError;
+        const { data: existingExalted, error: exaltedError } = await supabase
+          .from('build_exalted_links')
+          .select(
+            '*, exalted:builds!build_exalted_links_exalted_build_id_fkey(*, category:categories(*))'
+          )
+          .eq('build_id', existingBuild.id)
+          .order('ordine');
+        const readError = tagsError ?? imagesError ?? exaltedError;
         if (readError) {
           setLoadError(readError.message);
           return;
@@ -102,6 +111,12 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
             }))
           );
         }
+        setExaltedBuilds(
+          ((existingExalted ?? []) as BuildExaltedLink[])
+            .map((l) => l.exalted)
+            // se l'arma ha cambiato categoria il database rifiuterebbe il collegamento
+            .filter((b): b is Build => b?.category?.slug === 'arma_exalted')
+        );
         setExistingLoaded(true);
       }
     })();
@@ -226,6 +241,21 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
     if (ins.error) throw ins.error;
   }
 
+  // Prima si aggiunge e poi si toglie: se qualcosa fallisce, i collegamenti già presenti restano.
+  async function syncExaltedLinks(buildId: string, ids: string[]) {
+    if (ids.length > 0) {
+      const add = await supabase.from('build_exalted_links').upsert(
+        ids.map((id, idx) => ({ build_id: buildId, exalted_build_id: id, ordine: idx })),
+        { onConflict: 'build_id,exalted_build_id' }
+      );
+      if (add.error) throw add.error;
+    }
+    let remove = supabase.from('build_exalted_links').delete().eq('build_id', buildId);
+    if (ids.length > 0) remove = remove.not('exalted_build_id', 'in', `(${ids.join(',')})`);
+    const del = await remove;
+    if (del.error) throw del.error;
+  }
+
   async function persist(status: 'bozza' | 'pubblicata') {
     if (!existingLoaded) return;
     setError(null);
@@ -326,10 +356,14 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
     try {
       await syncTags(buildId, selectedTags);
       await syncModImages(buildId, uploadedModImages);
+      await syncExaltedLinks(
+        buildId,
+        fieldFlags.showExaltedLinks ? exaltedBuilds.map((b) => b.id) : []
+      );
     } catch (e) {
-      console.error('Errore tag o screenshot:', e);
+      console.error('Errore tag, screenshot o armi Exalted:', e);
       setError(
-        `Build salvata, ma tag o screenshot no (${(e as { message?: string }).message ?? 'errore'}). Salva di nuovo per riprovare.`
+        `Build salvata, ma tag, screenshot o armi Exalted no (${(e as { message?: string }).message ?? 'errore'}). Salva di nuovo per riprovare.`
       );
       setSaving(false);
       return;
@@ -396,8 +430,8 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
 
       {loadError && (
         <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-lg px-3 py-2 mb-4">
-          Non riesco a leggere tag e screenshot di questa build ({loadError}). Il salvataggio è bloccato
-          per non cancellarli.{' '}
+          Non riesco a leggere tag, screenshot e armi Exalted di questa build ({loadError}). Il
+          salvataggio è bloccato per non cancellarli.{' '}
           <button type="button" onClick={() => setLoadAttempt((n) => n + 1)} className="underline">
             Riprova
           </button>
@@ -598,6 +632,39 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
             </div>
           )}
 
+          {fieldFlags.showExaltedLinks && (
+            <div className="pt-2 border-t border-base-700">
+              <label className="block text-sm text-slate-300 mb-1">
+                {CATEGORY_LABELS.arma_exalted} (facoltativo)
+              </label>
+              <p className="text-xs text-slate-500 mb-2">
+                Se il Warframe ha un&apos;arma Exalted, collega una o più build «Arma Exalted» già
+                pubblicate.
+              </p>
+              <div className="space-y-2">
+                {exaltedBuilds.map((b) => (
+                  <BuildPicker
+                    key={b.id}
+                    categorySlug="arma_exalted"
+                    value={b}
+                    onChange={() => setExaltedBuilds((prev) => prev.filter((x) => x.id !== b.id))}
+                  />
+                ))}
+                {/* key: dopo ogni scelta la ricerca riparte vuota */}
+                <BuildPicker
+                  key={`nuova-${exaltedBuilds.length}`}
+                  categorySlug="arma_exalted"
+                  value={null}
+                  onChange={(b) =>
+                    b &&
+                    setExaltedBuilds((prev) => (prev.some((x) => x.id === b.id) ? prev : [...prev, b]))
+                  }
+                  placeholder="Cerca una build Arma Exalted pubblicata…"
+                />
+              </div>
+            </div>
+          )}
+
           {fieldFlags.showRailjack && (
             <div className="pt-2 border-t border-base-700">
               <RailjackFields value={railjack} onChange={setRailjack} />
@@ -692,6 +759,11 @@ export default function BuildForm({ existingBuild }: { existingBuild?: Build }) 
               ? `${modImages.length} screenshot configurazione mod allegati`
               : 'Nessuno screenshot mod caricato'}
           </p>
+          {fieldFlags.showExaltedLinks && exaltedBuilds.length > 0 && (
+            <p className="text-xs text-slate-500 mt-1">
+              {CATEGORY_LABELS.arma_exalted}: {exaltedBuilds.map((b) => b.title).join(', ')}
+            </p>
+          )}
           {fieldFlags.showRailjack && (
             <p className="text-xs text-slate-500 mt-1">
               {(() => {

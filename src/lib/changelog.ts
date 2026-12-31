@@ -10,6 +10,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.6.0',
+    date: '2026-12-31',
+    changes: [
+      'Una build Warframe può indicare una o più build «Arma Exalted»: la scheda le mostra con il collegamento.',
+    ],
+  },
+  {
     version: '1.5.1',
     date: '2026-12-31',
     changes: [

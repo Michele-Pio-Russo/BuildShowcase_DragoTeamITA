@@ -6,6 +6,8 @@ export interface CategoryFieldFlags {
   showArchonShards: boolean;
   showStile: boolean;
   showRailjack: boolean;
+  /** Collegamento alle build «Arma Exalted» (tabella build_exalted_links) */
+  showExaltedLinks: boolean;
 }
 
 /**
@@ -38,6 +40,7 @@ export function getCategoryFieldFlags(slug: string | undefined): CategoryFieldFl
     showArchonShards: isWarframe,
     showStile: isMelee,
     showRailjack: isRailjack,
+    showExaltedLinks: isWarframe,
   };
 }
 

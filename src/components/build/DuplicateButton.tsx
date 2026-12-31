@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { getCategoryFieldFlags } from '@/lib/buildFields';
 import type { Build, BuildMod } from '@/lib/types';
 
 export default function DuplicateButton({ build, mods }: { build: Build; mods: BuildMod[] }) {
@@ -100,8 +101,28 @@ export default function DuplicateButton({ build, mods }: { build: Build; mods: B
       if (insertTagsError) incomplete = true;
     }
 
+    if (getCategoryFieldFlags(build.category?.slug).showExaltedLinks) {
+      const { data: exaltedLinks, error: exaltedError } = await supabase
+        .from('build_exalted_links')
+        .select('exalted_build_id, ordine')
+        .eq('build_id', build.id);
+      if (exaltedError) incomplete = true;
+      if (exaltedLinks?.length) {
+        const { error: insertExaltedError } = await supabase
+          .from('build_exalted_links')
+          .insert(
+            exaltedLinks.map((l) => ({
+              build_id: newBuild.id,
+              exalted_build_id: l.exalted_build_id,
+              ordine: l.ordine,
+            }))
+          );
+        if (insertExaltedError) incomplete = true;
+      }
+    }
+
     // La bozza esiste già: si apre comunque, per non crearne una seconda riprovando.
-    if (incomplete) alert('Copia creata, ma non completa: controlla mod, screenshot e tag.');
+    if (incomplete) alert('Copia creata, ma non completa: controlla mod, screenshot, tag e armi Exalted.');
 
     router.push(`/build/${newBuild.id}/edit`);
   }

@@ -2,7 +2,15 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { canDelete, canEdit } from '@/lib/roles';
 import { getSession } from '@/lib/supabase/session';
-import type { Build, BuildMod, BuildModImage, BuildHistoryEntry, Loadout, Tag } from '@/lib/types';
+import type {
+  Build,
+  BuildExaltedLink,
+  BuildMod,
+  BuildModImage,
+  BuildHistoryEntry,
+  Loadout,
+  Tag,
+} from '@/lib/types';
 import { CATEGORY_LABELS } from '@/lib/types';
 import FavoriteButton from '@/components/build/FavoriteButton';
 import DuplicateButton from '@/components/build/DuplicateButton';
@@ -12,6 +20,8 @@ import MarkdownText from '@/components/ui/MarkdownText';
 import Prop from '@/components/ui/Prop';
 import ZoomImage from '@/components/ui/ZoomImage';
 import RailjackSection from '@/components/build/RailjackSection';
+import LinkedBuild from '@/components/loadout/LinkedBuild';
+import { getCategoryFieldFlags } from '@/lib/buildFields';
 import { authorName } from '@/lib/author';
 
 // Le date sono rese dal server (su Vercel in UTC): si mostrano sempre in ora italiana.
@@ -40,6 +50,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
     { data: favorite },
     { data: mainLoadouts },
     { data: weaponLoadouts },
+    { data: exaltedLinks },
   ] = await Promise.all([
       supabase.from('build_mods').select('*').eq('build_id', build.id).order('ordine'),
       supabase.from('build_mod_images').select('*').eq('build_id', build.id).order('ordine'),
@@ -70,6 +81,13 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
         .from('loadout_weapons')
         .select('loadout:loadouts(id, title, status)')
         .eq('build_id', build.id),
+      getCategoryFieldFlags(build.category?.slug).showExaltedLinks
+        ? supabase
+            .from('build_exalted_links')
+            .select('*, exalted:builds!build_exalted_links_exalted_build_id_fkey(*)')
+            .eq('build_id', build.id)
+            .order('ordine')
+        : Promise.resolve({ data: null }),
     ]);
 
   // Un loadout può usare la stessa build più volte: compare una volta sola.
@@ -84,6 +102,11 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
         .map((l) => [l.id, l])
     ).values()
   );
+
+  // Un'arma tornata in bozza resta collegata, ma non si mostra finché non è di nuovo pubblicata.
+  const exaltedBuilds = ((exaltedLinks ?? []) as BuildExaltedLink[])
+    .map((l) => l.exalted)
+    .filter((b): b is Build => b?.status === 'pubblicata');
 
   // conteggio visualizzazioni (fire and forget)
   supabase.rpc('increment_views', { p_build_id: build.id }).then();
@@ -265,6 +288,17 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
                   </div>
                 )
             )}
+          </div>
+        </section>
+      )}
+
+      {exaltedBuilds.length > 0 && (
+        <section className="mb-6">
+          <h2 className="text-lg font-medium text-slate-100 mb-2">{CATEGORY_LABELS.arma_exalted}</h2>
+          <div className="space-y-2">
+            {exaltedBuilds.map((b) => (
+              <LinkedBuild key={b.id} build={b} name={b.item_name} />
+            ))}
           </div>
         </section>
       )}
