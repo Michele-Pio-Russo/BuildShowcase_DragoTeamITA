@@ -6,6 +6,7 @@ import type { Loadout, LoadoutWeapon, WeaponSlot } from '@/lib/types';
 import { SLOT_LABELS, VEHICLE_SLOTS, WEAPON_SLOTS } from '@/lib/types';
 import MarkdownText from '@/components/ui/MarkdownText';
 import Prop from '@/components/ui/Prop';
+import ArchonShards from '@/components/build/ArchonShards';
 import ZoomImage from '@/components/ui/ZoomImage';
 import FavoriteButton from '@/components/build/FavoriteButton';
 import CommentSection from '@/components/comments/CommentSection';
@@ -120,7 +121,7 @@ export default async function LoadoutDetailPage({ params }: { params: Promise<{ 
             <Prop label="Focus School" value={loadout.warframe_focus_school} />
           )}
           {loadout.warframe_archon_shards && (
-            <Prop label="Archon Shards" value={loadout.warframe_archon_shards} />
+            <ArchonShards value={loadout.warframe_archon_shards} />
           )}
         </div>
       </section>

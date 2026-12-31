@@ -10,6 +10,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.7.0',
+    date: '2026-12-31',
+    changes: [
+      'Le Archon Shards si vedono con la loro immagine nelle build, nei loadout e nel form (immagini dalla wiki ufficiale di Warframe).',
+    ],
+  },
+  {
     version: '1.6.1',
     date: '2026-12-31',
     changes: [

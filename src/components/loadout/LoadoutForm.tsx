@@ -7,6 +7,7 @@ import type { Build, Loadout, LoadoutWeapon, WeaponSlot } from '@/lib/types';
 import { SLOT_LABELS, VEHICLE_SLOTS, WEAPON_SLOTS } from '@/lib/types';
 import MarkdownText from '@/components/ui/MarkdownText';
 import Prop from '@/components/ui/Prop';
+import ArchonShards from '@/components/build/ArchonShards';
 import { uploadErrorMessage, uploadImage } from '@/lib/upload';
 import BuildPicker from './BuildPicker';
 
@@ -418,7 +419,7 @@ export default function LoadoutForm({ existingLoadout }: { existingLoadout?: Loa
                 <Prop label="Focus School" value={warframeBuild.focus_school} />
               )}
               {warframeBuild.archon_shards && (
-                <Prop label="Archon Shards" value={warframeBuild.archon_shards} />
+                <ArchonShards value={warframeBuild.archon_shards} />
               )}
             </div>
           )}

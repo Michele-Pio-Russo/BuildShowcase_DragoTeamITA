@@ -11,6 +11,7 @@ import {
   type ShardColor,
   type ShardRow,
 } from '@/lib/archonShards';
+import { ShardIcon } from '@/components/build/ArchonShards';
 
 export default function ArchonShardPicker({
   value,
@@ -61,17 +62,20 @@ export default function ArchonShardPicker({
               <span className="col-span-11 text-sm text-slate-300 break-words">{r.raw}</span>
             ) : (
               <>
-                <select
-                  className="input-base col-span-2 !text-xs"
-                  value={r.color}
-                  onChange={(e) => handleColorChange(r.id, e.target.value as ShardColor)}
-                >
-                  {SHARD_COLORS.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                <div className="col-span-2 flex flex-col sm:flex-row items-center gap-1 min-w-0">
+                  <ShardIcon color={r.color} tauforged={r.tauforged} />
+                  <select
+                    className="input-base min-w-0 !text-xs"
+                    value={r.color}
+                    onChange={(e) => handleColorChange(r.id, e.target.value as ShardColor)}
+                  >
+                    {SHARD_COLORS.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <select
                   className={`input-base !text-xs ${
                     r.effect === CUSTOM_EFFECT ? 'col-span-5' : 'col-span-6'
