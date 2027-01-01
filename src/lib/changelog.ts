@@ -10,6 +10,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.14.2',
+    date: '2027-01-01',
+    changes: [
+      'La maniglia delle sezioni segue la posizione nella pagina: trascinandola il testo scorre in modo continuo e le voci scivolano insieme a lei.',
+    ],
+  },
+  {
     version: '1.14.1',
     date: '2027-01-01',
     changes: [
