@@ -18,7 +18,7 @@ export default function PrivacyPage() {
       <div>
         <h1 className="text-2xl font-semibold text-slate-100 mb-1">Privacy</h1>
         <p className="text-slate-500">
-          Come l&apos;Archivio del Clan tratta i tuoi dati. In vigore dal 7 agosto 2026, ultimo aggiornamento 29 dicembre 2026.
+          Come l&apos;Archivio del Clan tratta i tuoi dati. In vigore dal 7 agosto 2026, ultimo aggiornamento 1 gennaio 2027.
         </p>
       </div>
 
@@ -36,6 +36,7 @@ export default function PrivacyPage() {
         <ul className="list-disc pl-5 space-y-1">
           <li>Alla registrazione: email, password e nome utente. La password è salvata solo in forma cifrata (hash).</li>
           <li>Il ruolo nel clan, lo stato della richiesta di accesso e la data di registrazione.</li>
+          <li>La foto profilo, se ne aggiungi una.</li>
           <li>Quello che pubblichi: build, loadout, commenti, immagini e link.</li>
           <li>Preferiti, segnalazioni di commenti e storico delle modifiche alle build.</li>
           <li>Per le build si conta il numero di visite, senza registrare chi le ha fatte.</li>
@@ -57,7 +58,9 @@ export default function PrivacyPage() {
 
       <Section title="Chi può vederli">
         <ul className="list-disc pl-5 space-y-1">
-          <li>Il tuo nome utente compare accanto a build, loadout e commenti che pubblichi.</li>
+          <li>
+            Il tuo nome utente e la foto profilo compaiono accanto a build, loadout e commenti che pubblichi.
+          </li>
           <li>La tua email non è mostrata agli altri membri nel sito.</li>
           <li>Gli admin vedono gli account, le richieste di accesso e le segnalazioni.</li>
           <li>Chi amministra il database può accedere a tutti i dati, email compresa.</li>
@@ -120,8 +123,8 @@ export default function PrivacyPage() {
             dragoteamita@gmail.com
           </a>.
           Rispondiamo entro un mese. Quando un account viene cancellato, le build e i loadout
-          pubblicati restano nell&apos;archivio con il nome sostituito da «utente rimosso»; commenti,
-          preferiti e bozze vengono eliminati. Puoi anche presentare reclamo al Garante per la protezione dei dati personali.
+          pubblicati restano nell&apos;archivio con il nome sostituito da «utente rimosso»; foto profilo,
+          commenti, preferiti e bozze vengono eliminati. Puoi anche presentare reclamo al Garante per la protezione dei dati personali.
         </p>
       </Section>
 

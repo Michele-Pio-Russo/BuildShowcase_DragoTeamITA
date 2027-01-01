@@ -46,6 +46,7 @@ export default async function GuidaPage() {
       <Section title="Dentro una build o un loadout">
         <li>Tocca un&apos;immagine per ingrandirla.</li>
         <li>Con «Salva» la aggiungi ai preferiti.</li>
+        <li>«Sulla wiki» raccoglie i collegamenti a oggetto, mod, arcane e al resto della build.</li>
         <li>In fondo puoi lasciare un commento ed eliminare i tuoi.</li>
         <li>Nella build trovi i loadout che la usano; nel loadout apri le singole build.</li>
         <li>Nelle build Warframe trovi anche le build dell&apos;arma Exalted, se collegate.</li>
@@ -77,17 +78,19 @@ export default async function GuidaPage() {
       {isAdmin(role) && (
         <Section title="Amministrazione">
           <li>
-            <Go href="/admin/utenti">Utenti</Go>: approvi o rifiuti le richieste e assegni i ruoli.
+            <Go href="/admin/utenti">Utenti</Go>: approvi o rifiuti le richieste, assegni i ruoli e togli le
+            foto profilo non adatte.
           </li>
           <li>
             <Go href="/admin/segnalazioni">Segnalazioni</Go>: i commenti segnalati dall&apos;app.
           </li>
+          <li>Puoi eliminare i commenti di tutti, direttamente da build e loadout.</li>
         </Section>
       )}
 
       <Section title="Il tuo account">
         <li>
-          Da <Go href="/account">Account</Go> puoi eliminare il tuo profilo.
+          Da <Go href="/account">Account</Go> puoi mettere la foto profilo ed eliminare il tuo account.
         </li>
         <li>
           Le novità di ogni versione sono in <Go href="/changelog">Novità</Go>.

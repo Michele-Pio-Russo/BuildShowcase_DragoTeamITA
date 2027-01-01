@@ -10,6 +10,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.13.0',
+    date: '2027-01-01',
+    changes: [
+      'Foto profilo: si aggiunge, si cambia e si toglie da Account; si vede nei commenti e accanto a chi ha pubblicato build e loadout.',
+      'Ogni build ha la sezione «Sulla wiki», con i collegamenti a oggetto, mod, arcane, Focus School e Archon Shards.',
+      'Gli admin possono eliminare i commenti di tutti direttamente da build e loadout.',
+    ],
+  },
+  {
     version: '1.12.0',
     date: '2027-01-01',
     changes: ['La carta aperta di una mod segue il grado scelto: cambiano i valori, il costo e le stelle.'],

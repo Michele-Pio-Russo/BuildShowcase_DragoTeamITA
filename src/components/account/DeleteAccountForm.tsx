@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { deleteAvatarFile } from '@/lib/avatar';
 
 export default function DeleteAccountForm({ email }: { email: string }) {
   const supabase = createClient();
@@ -24,7 +25,7 @@ export default function DeleteAccountForm({ email }: { email: string }) {
     setError(null);
 
     // Il database accetta l'eliminazione solo subito dopo un accesso con password.
-    const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+    const { data: login, error: loginError } = await supabase.auth.signInWithPassword({ email, password });
     if (loginError) {
       setError(
         loginError.code === 'invalid_credentials'
@@ -46,6 +47,9 @@ export default function DeleteAccountForm({ email }: { email: string }) {
       setLoading(false);
       return;
     }
+
+    // Il database non può eliminare i file: la foto si toglie qui, con l'accesso ancora valido.
+    await deleteAvatarFile(supabase, login.user.id).catch(() => {});
 
     // L'account non esiste più: resta solo da togliere la sessione da questo browser.
     await supabase.auth.signOut({ scope: 'local' });

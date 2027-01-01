@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import clsx from 'clsx';
 import { createClient } from '@/lib/supabase/client';
 import { canEdit, isAdmin } from '@/lib/roles';
+import Avatar from '@/components/ui/Avatar';
 import type { Profile } from '@/lib/types';
 import { CATEGORY_LABELS } from '@/lib/types';
 
@@ -105,11 +106,14 @@ export default function Sidebar({ profile }: { profile: Profile }) {
         </div>
       )}
 
-      <div className="px-3 py-3 border-t border-base-700 flex items-center justify-between">
-        <div className="min-w-0">
-          <p className="text-sm text-slate-200 truncate">{profile.username}</p>
-          <p className="text-xs text-slate-500 capitalize">{profile.role}</p>
-        </div>
+      <div className="px-3 py-3 border-t border-base-700 flex items-center justify-between gap-2">
+        <Link href="/account" title="Il tuo account" className="flex items-center gap-2.5 min-w-0 rounded-lg hover:brightness-125">
+          <Avatar profile={profile} className="w-9 h-9 text-base" />
+          <span className="min-w-0">
+            <span className="block text-sm text-slate-200 truncate">{profile.username}</span>
+            <span className="block text-xs text-slate-500 capitalize">{profile.role}</span>
+          </span>
+        </Link>
         <button
           onClick={handleLogout}
           className="text-xs text-slate-400 hover:text-red-400 transition-colors"

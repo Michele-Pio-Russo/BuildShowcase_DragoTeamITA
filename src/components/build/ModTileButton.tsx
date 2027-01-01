@@ -3,6 +3,7 @@
 import { useState, type ComponentProps } from 'react';
 import ModCard, { ModTile } from './ModCard';
 import ModDialog from './ModDialog';
+import { wikiUrl } from '@/lib/wikiUrl';
 
 /** Nella scheda della build: la mod è chiusa e toccandola si apre. */
 export default function ModTileButton({ note, ...tile }: ComponentProps<typeof ModTile> & { note?: string }) {
@@ -27,6 +28,14 @@ export default function ModTileButton({ note, ...tile }: ComponentProps<typeof M
               </p>
             )}
             {note && <p className="text-slate-300 break-words">{note}</p>}
+            <a
+              href={wikiUrl(tile.name)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block text-accent-400 hover:text-accent-300"
+            >
+              Apri sulla wiki
+            </a>
             <button type="button" onClick={() => setOpen(false)} className="btn-secondary w-full">
               Chiudi
             </button>

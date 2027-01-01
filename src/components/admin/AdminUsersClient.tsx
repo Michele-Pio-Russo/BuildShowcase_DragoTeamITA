@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import Avatar from '@/components/ui/Avatar';
+import { removeAvatar } from '@/lib/avatar';
 import type { Profile, UserRole, UserStatus } from '@/lib/types';
 
 export default function AdminUsersClient() {
@@ -44,6 +46,17 @@ export default function AdminUsersClient() {
   function removeUser(id: string) {
     if (!confirm('Rimuovere questo utente? Perderà l\'accesso all\'archivio.')) return;
     update(id, { status: 'rifiutato' });
+  }
+
+  async function removePhoto({ id, username }: Profile) {
+    if (!confirm(`Togliere la foto profilo di ${username}?`)) return;
+    setError(null);
+    try {
+      await removeAvatar(supabase, id);
+    } catch {
+      setError('Foto non tolta del tutto. Ricarica la pagina e riprova.');
+    }
+    await load();
   }
 
   if (loading) return <p className="text-sm text-slate-500">Caricamento…</p>;
@@ -106,7 +119,12 @@ export default function AdminUsersClient() {
             <tbody className="divide-y divide-base-700">
               {others.map((p) => (
                 <tr key={p.id}>
-                  <td className="px-4 py-2 text-slate-100">{p.username}</td>
+                  <td className="px-4 py-2 text-slate-100">
+                    <span className="flex items-center gap-2">
+                      <Avatar profile={p} className="w-7 h-7 text-xs" />
+                      {p.username}
+                    </span>
+                  </td>
                   <td className="px-4 py-2">
                     <select
                       className="input-base !py-1 !text-xs"
@@ -120,7 +138,15 @@ export default function AdminUsersClient() {
                     </select>
                   </td>
                   <td className="px-4 py-2 text-slate-400 capitalize">{p.status}</td>
-                  <td className="px-4 py-2">
+                  <td className="px-4 py-2 space-x-3 whitespace-nowrap">
+                    {p.avatar_url && (
+                      <button
+                        onClick={() => removePhoto(p)}
+                        className="text-xs text-slate-500 hover:text-red-400"
+                      >
+                        Togli foto
+                      </button>
+                    )}
                     {p.role !== 'admin' && (
                       <button
                         onClick={() => removeUser(p.id)}

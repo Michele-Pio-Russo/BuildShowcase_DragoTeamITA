@@ -2,9 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import Avatar from '@/components/ui/Avatar';
 import type { Comment } from '@/lib/types';
 
-type Props = { buildId: string; loadoutId?: never } | { buildId?: never; loadoutId: string };
+type Props = ({ buildId: string; loadoutId?: never } | { buildId?: never; loadoutId: string }) & {
+  /** Un admin può eliminare i commenti di tutti (lo verifica la RLS). */
+  isAdmin: boolean;
+};
 
 export default function CommentSection(props: Props) {
   const supabase = createClient();
@@ -53,7 +57,8 @@ export default function CommentSection(props: Props) {
     setPosting(false);
   }
 
-  async function handleDelete(id: string) {
+  async function handleDelete({ id, author_id, author }: Comment) {
+    if (author_id !== currentUserId && !confirm(`Eliminare il commento di ${author?.username ?? 'un altro utente'}?`)) return;
     setError(null);
     // select('id'): un'azione bloccata dalla RLS risponde senza errore con 0 righe
     const { data, error: deleteError } = await supabase
@@ -97,15 +102,18 @@ export default function CommentSection(props: Props) {
         <div className="space-y-3">
           {comments.map((c) => (
             <div key={c.id} className="card px-4 py-3">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-sm font-medium text-slate-200">{c.author?.username}</span>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="flex items-center gap-2 min-w-0 text-sm font-medium text-slate-200">
+                  <Avatar profile={c.author} className="w-7 h-7 text-xs" />
+                  <span className="truncate">{c.author?.username}</span>
+                </span>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-slate-500">
                     {new Date(c.created_at).toLocaleDateString('it-IT')}
                   </span>
-                  {c.author_id === currentUserId && (
+                  {(props.isAdmin || c.author_id === currentUserId) && (
                     <button
-                      onClick={() => handleDelete(c.id)}
+                      onClick={() => handleDelete(c)}
                       className="text-xs text-slate-500 hover:text-red-400"
                     >
                       Elimina

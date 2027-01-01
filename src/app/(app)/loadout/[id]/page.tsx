@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { canDelete, canEdit } from '@/lib/roles';
+import { canDelete, canEdit, isAdmin } from '@/lib/roles';
 import { getSession } from '@/lib/supabase/session';
 import type { Loadout, LoadoutWeapon, WeaponSlot } from '@/lib/types';
 import { SLOT_LABELS, VEHICLE_SLOTS, WEAPON_SLOTS } from '@/lib/types';
@@ -11,6 +11,7 @@ import FocusSchools from '@/components/build/FocusSchools';
 import ArchonShards from '@/components/build/ArchonShards';
 import ZoomImage from '@/components/ui/ZoomImage';
 import FavoriteButton from '@/components/build/FavoriteButton';
+import Avatar from '@/components/ui/Avatar';
 import CommentSection from '@/components/comments/CommentSection';
 import LinkedBuild from '@/components/loadout/LinkedBuild';
 import DeleteButton from '@/components/ui/DeleteButton';
@@ -85,7 +86,10 @@ export default async function LoadoutDetailPage({ params }: { params: Promise<{ 
         <div>
           <span className="text-sm text-gold-400">Loadout completo</span>
           <h1 className="text-2xl md:text-3xl font-semibold text-slate-100 mt-1">{loadout.title}</h1>
-          <p className="text-slate-400 text-sm mt-1">{authorName(loadout.author_id, loadout.author)}</p>
+          <p className="flex items-center gap-2 text-slate-400 text-sm mt-1">
+            {loadout.author && <Avatar profile={loadout.author} className="w-6 h-6 text-xs" />}
+            {authorName(loadout.author_id, loadout.author)}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <FavoriteButton
@@ -166,7 +170,7 @@ export default async function LoadoutDetailPage({ params }: { params: Promise<{ 
         </section>
       )}
 
-      <CommentSection loadoutId={loadout.id} />
+      <CommentSection loadoutId={loadout.id} isAdmin={isAdmin(role)} />
     </div>
   );
 }

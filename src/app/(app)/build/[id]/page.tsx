@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { canDelete, canEdit } from '@/lib/roles';
+import { canDelete, canEdit, isAdmin } from '@/lib/roles';
 import { getSession } from '@/lib/supabase/session';
 import type {
   Build,
@@ -17,6 +17,7 @@ import DuplicateButton from '@/components/build/DuplicateButton';
 import DeleteButton from '@/components/ui/DeleteButton';
 import CommentSection from '@/components/comments/CommentSection';
 import MarkdownText from '@/components/ui/MarkdownText';
+import Avatar from '@/components/ui/Avatar';
 import Prop from '@/components/ui/Prop';
 import ZoomImage from '@/components/ui/ZoomImage';
 import Arcanes from '@/components/build/Arcanes';
@@ -24,6 +25,7 @@ import FocusSchools from '@/components/build/FocusSchools';
 import ArchonShards from '@/components/build/ArchonShards';
 import ModConfigs from '@/components/build/ModConfigs';
 import RailjackSection from '@/components/build/RailjackSection';
+import WikiLinks from '@/components/build/WikiLinks';
 import LinkedBuild from '@/components/loadout/LinkedBuild';
 import { getCategoryFieldFlags } from '@/lib/buildFields';
 import { authorName } from '@/lib/author';
@@ -181,7 +183,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
 
       {/* Proprietà */}
       <div className="card p-4 my-5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
-        <Prop label="Autore" value={authorName(build.author_id, build.author)} />
+        <Prop label="Autore" value={authorName(build.author_id, build.author)} icon={build.author && <Avatar profile={build.author} className="w-6 h-6 text-xs" />} />
         <Prop label="Stato" value={build.status === 'pubblicata' ? 'Pubblicata' : 'Bozza'} />
         <Prop label="Creata" value={new Date(build.created_at).toLocaleDateString('it-IT', ROMA)} />
         <Prop label="Aggiornata" value={new Date(build.updated_at).toLocaleDateString('it-IT', ROMA)} />
@@ -282,6 +284,8 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
         </section>
       )}
 
+      <WikiLinks build={build} mods={composedMods} />
+
       {exaltedBuilds.length > 0 && (
         <section className="mb-6">
           <h2 className="text-lg font-medium text-slate-100 mb-2">{CATEGORY_LABELS.arma_exalted}</h2>
@@ -327,7 +331,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
         </section>
       )}
 
-      <CommentSection buildId={build.id} />
+      <CommentSection buildId={build.id} isAdmin={isAdmin(role)} />
     </div>
   );
 }
