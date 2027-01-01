@@ -1,11 +1,12 @@
-import { Noto_Sans, Roboto_Condensed } from 'next/font/google';
+import localFont from 'next/font/local';
 import type { CatalogMod } from '@/lib/modCatalog';
 import { effectAtRank } from '@/lib/modRank';
 import type { SlotCost } from '@/lib/modStats';
 
-// Caratteri delle carte del gioco: si scaricano solo quando una carta viene ridisegnata.
-const nameFont = Roboto_Condensed({ subsets: ['latin'], weight: '400', preload: false });
-const textFont = Noto_Sans({ subsets: ['latin'], weight: ['400', '600'], preload: false });
+// Caratteri delle carte del gioco (licenza OFL): si scaricano solo quando una carta viene ridisegnata.
+// Stanno nel progetto perché con next/font/google la build su Vercel può fallire.
+const nameFont = localFont({ src: '../../fonts/roboto-condensed.woff2', weight: '400', preload: false });
+const textFont = localFont({ src: '../../fonts/noto-sans.woff2', weight: '400 600', preload: false });
 
 // Immagini dalla wiki ufficiale, copiate in public/mod, public/atragraph e public/polarita.
 
