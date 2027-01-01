@@ -1,5 +1,7 @@
 import type { UserRole } from '@/lib/types';
 
+export const ROLE_LABELS: Record<UserRole, string> = { admin: 'Admin', editor: 'Editor', membro: 'Membro' };
+
 // Servono solo a mostrare o nascondere i comandi: i permessi veri li applica la RLS.
 
 type Role = UserRole | null | undefined;

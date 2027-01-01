@@ -17,7 +17,8 @@ import DuplicateButton from '@/components/build/DuplicateButton';
 import DeleteButton from '@/components/ui/DeleteButton';
 import CommentSection from '@/components/comments/CommentSection';
 import MarkdownText from '@/components/ui/MarkdownText';
-import Avatar from '@/components/ui/Avatar';
+import AuthorLink from '@/components/ui/AuthorLink';
+import SectionNav from '@/components/ui/SectionNav';
 import Prop from '@/components/ui/Prop';
 import ZoomImage from '@/components/ui/ZoomImage';
 import Arcanes from '@/components/build/Arcanes';
@@ -133,7 +134,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 md:px-8 py-6 md:py-8">
+    <SectionNav>
       <div className="mb-4">
         <Link
           href={build.category?.slug ? `/categoria/${build.category.slug}` : '/build'}
@@ -183,7 +184,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
 
       {/* Proprietà */}
       <div className="card p-4 my-5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
-        <Prop label="Autore" value={authorName(build.author_id, build.author)} icon={build.author && <Avatar profile={build.author} className="w-6 h-6 text-xs" />} />
+        <Prop label="Autore" value={<AuthorLink authorId={build.author_id} profile={build.author} />} />
         <Prop label="Stato" value={build.status === 'pubblicata' ? 'Pubblicata' : 'Bozza'} />
         <Prop label="Creata" value={new Date(build.created_at).toLocaleDateString('it-IT', ROMA)} />
         <Prop label="Aggiornata" value={new Date(build.updated_at).toLocaleDateString('it-IT', ROMA)} />
@@ -332,6 +333,6 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
       )}
 
       <CommentSection buildId={build.id} isAdmin={isAdmin(role)} />
-    </div>
+    </SectionNav>
   );
 }

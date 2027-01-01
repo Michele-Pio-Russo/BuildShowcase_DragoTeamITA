@@ -11,11 +11,11 @@ import FocusSchools from '@/components/build/FocusSchools';
 import ArchonShards from '@/components/build/ArchonShards';
 import ZoomImage from '@/components/ui/ZoomImage';
 import FavoriteButton from '@/components/build/FavoriteButton';
-import Avatar from '@/components/ui/Avatar';
+import AuthorLink from '@/components/ui/AuthorLink';
+import SectionNav from '@/components/ui/SectionNav';
 import CommentSection from '@/components/comments/CommentSection';
 import LinkedBuild from '@/components/loadout/LinkedBuild';
 import DeleteButton from '@/components/ui/DeleteButton';
-import { authorName } from '@/lib/author';
 
 export default async function LoadoutDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -64,7 +64,7 @@ export default async function LoadoutDetailPage({ params }: { params: Promise<{ 
     );
 
   return (
-    <div className="max-w-4xl mx-auto px-4 md:px-8 py-6 md:py-8">
+    <SectionNav>
       <div className="mb-4">
         <Link href="/loadout" className="text-sm text-slate-400 hover:text-slate-200">
           ← Torna ai loadout
@@ -86,9 +86,8 @@ export default async function LoadoutDetailPage({ params }: { params: Promise<{ 
         <div>
           <span className="text-sm text-gold-400">Loadout completo</span>
           <h1 className="text-2xl md:text-3xl font-semibold text-slate-100 mt-1">{loadout.title}</h1>
-          <p className="flex items-center gap-2 text-slate-400 text-sm mt-1">
-            {loadout.author && <Avatar profile={loadout.author} className="w-6 h-6 text-xs" />}
-            {authorName(loadout.author_id, loadout.author)}
+          <p className="text-slate-400 text-sm mt-1">
+            <AuthorLink authorId={loadout.author_id} profile={loadout.author} />
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -171,6 +170,6 @@ export default async function LoadoutDetailPage({ params }: { params: Promise<{ 
       )}
 
       <CommentSection loadoutId={loadout.id} isAdmin={isAdmin(role)} />
-    </div>
+    </SectionNav>
   );
 }

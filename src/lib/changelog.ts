@@ -10,6 +10,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.14.0',
+    date: '2027-01-01',
+    changes: [
+      'Build e loadout hanno un menu delle sezioni: a lato sugli schermi larghi, con il pulsante «Sezioni» sugli altri.',
+      'Quando scegli la foto profilo la vedi in anteprima e la puoi spostare e ingrandire prima di salvarla.',
+      'Toccando il nome di chi ha pubblicato o commentato si apre il suo profilo, con foto ingrandibile, build e loadout.',
+    ],
+  },
+  {
     version: '1.13.1',
     date: '2027-01-01',
     changes: [

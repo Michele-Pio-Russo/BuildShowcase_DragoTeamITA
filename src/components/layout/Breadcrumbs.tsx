@@ -90,6 +90,8 @@ export default function Breadcrumbs() {
       crumbs.push({ label: loadoutTitle, href: isEdit ? `/loadout/${loadoutId}` : undefined });
       if (isEdit) crumbs.push({ label: 'Modifica' });
     }
+  } else if (segments[0] === 'utenti') {
+    crumbs.push({ label: 'Profilo' });
   } else if (segments[0] === 'preferiti') {
     crumbs.push({ label: 'Preferiti' });
   } else if (segments[0] === 'guida') {

@@ -1,10 +1,11 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { removeAvatar, setAvatar } from '@/lib/avatar';
+import { openImage, removeAvatar, setAvatar } from '@/lib/avatar';
 import Avatar from '@/components/ui/Avatar';
+import AvatarCropper from '@/components/account/AvatarCropper';
 import type { Profile } from '@/lib/types';
 
 export default function AvatarForm({ profile }: { profile: Profile }) {
@@ -13,6 +14,9 @@ export default function AvatarForm({ profile }: { profile: Profile }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [picked, setPicked] = useState<ImageBitmap | null>(null);
+  const closeCropper = useCallback(() => setPicked(null), []);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -41,7 +45,7 @@ export default function AvatarForm({ profile }: { profile: Profile }) {
             onChange={(e) => {
               const file = e.target.files?.[0];
               e.target.value = '';
-              if (file) run(() => setAvatar(supabase, profile.id, file));
+              if (file) run(async () => setPicked(await openImage(file)));
             }}
           />
           <button type="button" disabled={busy} onClick={() => input.current?.click()} className="btn-secondary">
@@ -60,8 +64,18 @@ export default function AvatarForm({ profile }: { profile: Profile }) {
         </div>
       </div>
       <p className="text-xs text-slate-500">
-        La vedono i membri del clan. Le foto quadrate riempiono tutto il riquadro.
+        La vedono i membri del clan. Dopo averla scelta puoi spostarla e ingrandirla.
       </p>
+      {picked && (
+        <AvatarCropper
+          image={picked}
+          onCancel={closeCropper}
+          onSave={(blob) => {
+            closeCropper();
+            run(async () => setAvatar(supabase, profile.id, await blob));
+          }}
+        />
+      )}
       {error && (
         <p role="alert" className="text-red-400">
           {error}

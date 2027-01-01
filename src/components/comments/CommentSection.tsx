@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import Avatar from '@/components/ui/Avatar';
+import AuthorLink from '@/components/ui/AuthorLink';
 import type { Comment } from '@/lib/types';
 
 type Props = ({ buildId: string; loadoutId?: never } | { buildId?: never; loadoutId: string }) & {
@@ -103,10 +103,12 @@ export default function CommentSection(props: Props) {
           {comments.map((c) => (
             <div key={c.id} className="card px-4 py-3">
               <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span className="flex items-center gap-2 min-w-0 text-sm font-medium text-slate-200">
-                  <Avatar profile={c.author} className="w-7 h-7 text-xs" />
-                  <span className="truncate">{c.author?.username}</span>
-                </span>
+                <AuthorLink
+                  authorId={c.author_id}
+                  profile={c.author}
+                  avatarClassName="w-7 h-7 text-xs"
+                  className="text-sm font-medium text-slate-200"
+                />
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-slate-500">
                     {new Date(c.created_at).toLocaleDateString('it-IT')}
