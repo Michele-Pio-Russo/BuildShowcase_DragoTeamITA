@@ -10,6 +10,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.14.5',
+    date: '2027-01-01',
+    changes: ['Su telefono la maniglia delle sezioni si ferma poco oltre metà schermo, così resta comoda da usare.'],
+  },
+  {
     version: '1.14.4',
     date: '2027-01-01',
     changes: ['Il filtro per autore delle build cerca in tutto l’archivio, non più solo tra le prime 60 caricate.'],

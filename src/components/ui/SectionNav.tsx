@@ -7,9 +7,9 @@ type Section = { label: string; el: HTMLElement | null };
 
 // altezza di una voce nell'elenco su telefono
 const STEP = 44;
-// corsa della maniglia: distanza dal bordo alto e da quello basso (sotto c'è la barra di navigazione)
+// corsa della maniglia: dal bordo alto fino a poco oltre metà schermo, più in basso è scomoda
 const TRACK_TOP = 72;
-const TRACK_BOTTOM = 120;
+const TRACK_END = 0.55;
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
@@ -92,7 +92,7 @@ export default function SectionNav({ children }: { children: React.ReactNode }) 
     el.scrollIntoView({ behavior: 'smooth' });
   }
 
-  const track = Math.max(1, view.height - TRACK_TOP - TRACK_BOTTOM);
+  const track = Math.max(1, view.height * TRACK_END - TRACK_TOP);
   const handleY = TRACK_TOP + view.progress * track;
   // la voce attuale sta accanto alla maniglia, senza far uscire l'elenco dallo schermo quando ci sta
   const listHeight = sections.length * STEP;
