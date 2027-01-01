@@ -45,6 +45,8 @@ export default function BuildExplorer({
   }, []);
 
   useEffect(() => {
+    // una risposta arrivata in ritardo non deve sovrascrivere quella della ricerca più recente
+    let stale = false;
     (async () => {
       setLoading(true);
       const {
@@ -63,6 +65,16 @@ export default function BuildExplorer({
       const text = sanitizeSearch(search);
       if (text) {
         query = query.or(`title.ilike.%${text}%,item_name.ilike.%${text}%`);
+      }
+
+      // l'autore si cerca nell'archivio intero, non solo tra le build già caricate
+      const author = sanitizeSearch(authorFilter).toLowerCase();
+      if (author) {
+        const { data: people } = await supabase.from('profiles').select('id').ilike('username', `%${author}%`);
+        const ids = (people ?? []).map((p) => p.id);
+        if (!'utente rimosso'.includes(author)) query = query.in('author_id', ids);
+        else if (ids.length) query = query.or(`author_id.is.null,author_id.in.(${ids.join(',')})`);
+        else query = query.is('author_id', null);
       }
 
       switch (sort) {
@@ -86,28 +98,30 @@ export default function BuildExplorer({
         tags: (b.build_tags ?? []).map((bt: any) => bt.tag).filter(Boolean),
       })) as Build[];
 
+      if (stale) return;
+
       if (user) {
         const { data: favs } = await supabase
           .from('favorites')
           .select('build_id')
           .eq('user_id', user.id);
+        if (stale) return;
         setFavoriteIds(new Set((favs ?? []).map((f) => f.build_id)));
       }
 
       setBuilds(result);
       setLoading(false);
     })();
-  }, [search, categoryFilter, sort, categories]);
+    return () => {
+      stale = true;
+    };
+  }, [search, categoryFilter, authorFilter, sort, categories]);
 
-  // Tag e autore si filtrano sui risultati già caricati: nessuna nuova query mentre si scrive.
-  const filteredBuilds = useMemo(() => {
-    const author = authorFilter.trim().toLowerCase();
-    return builds.filter(
-      (b) =>
-        (!tagFilter || b.tags?.some((t) => t.nome === tagFilter)) &&
-        (!author || authorName(b.author_id, b.author).toLowerCase().includes(author))
-    );
-  }, [builds, tagFilter, authorFilter]);
+  // Il tag si filtra sui risultati già caricati.
+  const filteredBuilds = useMemo(
+    () => builds.filter((b) => !tagFilter || b.tags?.some((t) => t.nome === tagFilter)),
+    [builds, tagFilter]
+  );
 
   return (
     <div>

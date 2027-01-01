@@ -10,6 +10,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.14.4',
+    date: '2027-01-01',
+    changes: ['Il filtro per autore delle build cerca in tutto l’archivio, non più solo tra le prime 60 caricate.'],
+  },
+  {
     version: '1.14.3',
     date: '2027-01-01',
     changes: ['Da qualche parte tra i profili del clan si nasconde una sorpresa.'],
