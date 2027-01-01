@@ -23,7 +23,8 @@ export function wikiGroups(build: Build, mods: BuildMod[]): WikiGroup[] {
   const seen = new Set<string>();
 
   const groups: [string, string[]][] = [
-    ['Oggetto', [build.item_name.trim()]],
+    // «Vectis Prime Incarnon» (o «Incarnoff») non è una pagina della wiki: vale il nome dell'arma
+    ['Oggetto', [build.item_name.replace(/\s+\(?incarn(on|off)\)?\s*$/i, '').trim()]],
     ['Mod', [...split(build.aura), ...split(build.exilus), ...split(build.stile), ...mods.map((m) => m.mod_name)]],
     ['Arcane', arcanes.length > 0 ? arcanes : split(build.arcane)],
     ['Focus School', findFocusSchools(build.focus_school ?? '').found.map((s) => s.name)],

@@ -10,6 +10,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.14.6',
+    date: '2027-01-02',
+    changes: ['«Sulla wiki»: il collegamento all’arma funziona anche se il nome finisce con «Incarnon» o «Incarnoff».'],
+  },
+  {
     version: '1.14.5',
     date: '2027-01-01',
     changes: ['Su telefono la maniglia delle sezioni si ferma poco oltre metà schermo, così resta comoda da usare.'],
