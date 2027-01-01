@@ -3,6 +3,7 @@ import { getSession } from '@/lib/supabase/session';
 import { ROLE_LABELS } from '@/lib/roles';
 import Avatar from '@/components/ui/Avatar';
 import ZoomImage from '@/components/ui/ZoomImage';
+import TapSound from '@/components/ui/TapSound';
 import BuildCard from '@/components/build/BuildCard';
 import LoadoutCard from '@/components/loadout/LoadoutCard';
 import type { Build, Loadout, Profile } from '@/lib/types';
@@ -52,7 +53,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
           <Avatar profile={profile} className="w-32 h-32 text-5xl" />
         )}
         <div className="min-w-0">
-          <h1 className="text-2xl md:text-3xl font-semibold text-slate-100 break-words">{profile.username}</h1>
+          <h1 className="text-2xl md:text-3xl font-semibold text-slate-100 break-words">
+            {profile.username === 'Nickname.Prime' ? (
+              <TapSound src="/audio/easter-egg.mp3">{profile.username}</TapSound>
+            ) : (
+              profile.username
+            )}
+          </h1>
           <p className="mt-1">
             <span className="badge badge-gold">{ROLE_LABELS[profile.role]}</span>
           </p>

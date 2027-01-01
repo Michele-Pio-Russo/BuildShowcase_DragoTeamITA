@@ -10,6 +10,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.14.3',
+    date: '2027-01-01',
+    changes: ['Da qualche parte tra i profili del clan si nasconde una sorpresa.'],
+  },
+  {
     version: '1.14.2',
     date: '2027-01-01',
     changes: [
