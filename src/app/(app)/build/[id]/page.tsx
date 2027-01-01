@@ -162,7 +162,7 @@ export default async function BuildDetailPage({ params }: { params: Promise<{ id
           <h1 className="text-2xl md:text-3xl font-semibold text-slate-100 mt-1">{build.title}</h1>
           <p className="text-slate-400 text-sm mt-1">{build.item_name}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <FavoriteButton
             targetType="build"
             targetId={build.id}

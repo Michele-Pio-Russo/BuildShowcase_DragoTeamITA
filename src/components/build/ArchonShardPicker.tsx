@@ -55,14 +55,14 @@ export default function ArchonShardPicker({
         </button>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-4 sm:space-y-2">
         {rows.map((r) => (
           <div key={r.id} className="grid grid-cols-12 gap-2 items-center">
             {r.raw !== undefined ? (
-              <span className="col-span-11 text-sm text-slate-300 break-words">{r.raw}</span>
+              <span className="col-span-10 sm:col-span-11 text-sm text-slate-300 break-words">{r.raw}</span>
             ) : (
               <>
-                <div className="col-span-2 flex flex-col sm:flex-row items-center gap-1 min-w-0">
+                <div className="col-span-4 sm:col-span-2 flex flex-col sm:flex-row items-center gap-1 min-w-0">
                   <ShardIcon color={r.color} tauforged={r.tauforged} />
                   <select
                     className="input-base min-w-0 !text-xs"
@@ -78,7 +78,7 @@ export default function ArchonShardPicker({
                 </div>
                 <select
                   className={`input-base !text-xs ${
-                    r.effect === CUSTOM_EFFECT ? 'col-span-5' : 'col-span-6'
+                    r.effect === CUSTOM_EFFECT ? 'col-span-8 sm:col-span-3' : 'col-span-8 sm:col-span-6'
                   }`}
                   value={r.effect}
                   onChange={(e) => update(r.id, { effect: e.target.value })}
@@ -92,14 +92,14 @@ export default function ArchonShardPicker({
                 </select>
                 {r.effect === CUSTOM_EFFECT && (
                   <input
-                    className="input-base col-span-3 !text-xs"
+                    className="input-base col-span-12 sm:col-span-3 !text-xs"
                     placeholder="Effetto personalizzato"
                     value={r.customEffect}
                     onChange={(e) => update(r.id, { customEffect: e.target.value })}
                   />
                 )}
                 <input
-                  className="input-base col-span-1 !text-xs"
+                  className="input-base col-span-3 sm:col-span-1 !text-xs"
                   type="number"
                   min={1}
                   max={5}
@@ -107,7 +107,7 @@ export default function ArchonShardPicker({
                   onChange={(e) => update(r.id, { quantity: e.target.value })}
                   title="Quantità"
                 />
-                <label className="col-span-2 flex items-center gap-1 text-[10px] text-slate-400">
+                <label className="col-span-7 sm:col-span-2 flex items-center gap-1 text-xs sm:text-[10px] text-slate-400">
                   <input
                     type="checkbox"
                     checked={r.tauforged}
@@ -119,7 +119,7 @@ export default function ArchonShardPicker({
             )}
             <button
               onClick={() => removeRow(r.id)}
-              className="col-span-1 text-slate-500 hover:text-red-400 text-sm"
+              className="col-span-2 sm:col-span-1 text-slate-500 hover:text-red-400 text-sm"
             >
               ✕
             </button>

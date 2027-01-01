@@ -10,6 +10,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.13.1',
+    date: '2027-01-01',
+    changes: [
+      'Su telefono i pulsanti in cima a una build vanno a capo invece di uscire dallo schermo.',
+      'Su telefono ogni Archon Shard del modulo si compila su due righe più larghe.',
+    ],
+  },
+  {
     version: '1.13.0',
     date: '2027-01-01',
     changes: [

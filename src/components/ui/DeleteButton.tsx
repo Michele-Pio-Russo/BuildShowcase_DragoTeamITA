@@ -39,7 +39,7 @@ export default function DeleteButton({
 
   if (confirming) {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-red-400">Eliminare &quot;{title}&quot;?</span>
         <button
           onClick={handleDelete}
