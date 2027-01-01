@@ -1,7 +1,8 @@
 // Aggiorna il catalogo delle mod dopo una patch del gioco: node scripts/aggiorna-mod.mjs
 // Scarica solo le immagini che mancano: per rifarne una, eliminarla prima da public/mod.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { effectOf, fetchItems, inBatches, saveImage, slugOf } from './comune.mjs';
+import { cleanText, effectOf, fetchItems, inBatches, saveImage, slugOf } from './comune.mjs';
+import { measureCard } from './misura-carte.mjs';
 
 const DIR = 'public/mod';
 
@@ -42,8 +43,11 @@ function groupOf(item) {
 const variant = (item) =>
   /Beginner/.test(item.uniqueName) ? 3 : /Intermediate/.test(item.uniqueName) ? 2 : /Expert/.test(item.uniqueName) ? 1 : 0;
 
+const catalog = await fetchItems('Mods.json');
+const setsByPath = new Map(catalog.filter((i) => i.type === 'Mod Set Mod').map((i) => [i.uniqueName, i]));
+
 const byName = new Map();
-for (const item of await fetchItems('Mods.json')) {
+for (const item of catalog) {
   if (!groupOf(item)) continue;
   const old = byName.get(item.name);
   if (!old || variant(item) < variant(old)) byName.set(item.name, item);
@@ -77,6 +81,31 @@ function statsOf(item) {
   }
   return out;
 }
+
+// Numeri che cambiano con il grado. Devono trovare gli stessi numeri di effectAtRank in src/lib/modRank.ts.
+const NUMBER = /\d+(?:,\d{3})*(?:\.\d+)?/g;
+
+/** [[posizione del numero nell'effetto, valore al grado 0, al grado 1, …]], senza il grado massimo. */
+function ranksOf(item) {
+  const levels = (item.levelStats ?? []).map((l) => cleanText(l.stats));
+  const last = levels.at(-1);
+  if (levels.length < 2 || levels.length !== item.fusionLimit + 1) return null;
+  const shape = last.replace(NUMBER, '#');
+  if (levels.some((l) => l.replace(NUMBER, '#') !== shape)) return null;
+  const numbers = levels.map((l) => l.match(NUMBER) ?? []);
+  return numbers[0].flatMap((_, i) => {
+    const values = numbers.map((n) => n[i]);
+    return values.every((v) => v === values.at(-1)) ? [] : [[i, ...values.slice(0, -1)]];
+  });
+}
+
+/** Frase che sulla carta precede le statistiche (es. Pack Leader). */
+const introOf = (item) => {
+  const text = cleanText([item.description ?? '']);
+  // «|val|» è un segnaposto non compilato; la frase sulle munizioni nel catalogo è messa su mod che non c'entrano.
+  if (!text || text.includes('|') || text === 'Increased Pistol Ammo recovery.' || effectOf(item).includes(text)) return '';
+  return item.type === 'Stance Mod' && !text.startsWith('Stance') ? `Stance: ${text}` : text;
+};
 
 // «Variante di Follie» (Atragraph): solo estetica, vale per queste mod e per le loro versioni.
 // Fonte: https://wiki.warframe.com/w/Atragraph_Mods
@@ -119,6 +148,25 @@ await inBatches(items, async (item) => {
   missing.add(item.name);
 });
 
+const measures = new Map();
+await inBatches(
+  items.filter((i) => !missing.has(i.name) && !/Riven/.test(i.type) && i.fusionLimit),
+  async (item) => {
+    const set = setsByPath.get(item.modSet);
+    measures.set(
+      item.name,
+      await measureCard(`${DIR}/${slugOf(item.name)}.webp`, {
+        name: item.name,
+        compat: item.compatName ?? '',
+        text: [introOf(item), effectOf(item)].filter(Boolean).join('\n'),
+        setName: item.modSet?.split('/').at(-1).replace('SetMod', ''),
+        setText: set && cleanText([set.stats[0]]),
+      })
+    );
+  },
+  24
+);
+
 const rows = items.map((i) => ({
   name: i.name,
   slug: slugOf(i.name),
@@ -135,7 +183,18 @@ const rows = items.map((i) => ({
   ...(i.isUtility || i.isExilus ? { exilus: true } : {}),
   ...(missing.has(i.name) ? { noImage: true } : {}),
   effect: effectOf(i),
+  ...(introOf(i) ? { intro: introOf(i) } : {}),
+  ...(ranksOf(i)?.length ? { ranks: ranksOf(i) } : {}),
+  ...(setsByPath.has(i.modSet)
+    ? { set: [setsByPath.get(i.modSet).numUpgradesInSet, cleanText([setsByPath.get(i.modSet).stats[0]])] }
+    : {}),
+  ...(measures.get(i.name)?.frame ? { frame: measures.get(i.name).frame } : {}),
+  ...(measures.has(i.name) ? { card: measures.get(i.name).card } : {}),
 }));
 writeFileSync('src/lib/mods.json', '[\n' + rows.map((r) => JSON.stringify(r)).join(',\n') + '\n]\n');
 for (const n of atragraphOf.keys()) if (!byName.has(n)) console.log(`Atragraph non trovata nel catalogo: ${n}`);
 console.log(`${rows.length} mod. Senza immagine (${missing.size}): ${[...missing].join(', ') || 'nessuna'}`);
+const noRanks = items.filter((i) => i.fusionLimit && effectOf(i) && !/Riven/.test(i.type) && !ranksOf(i)).map((i) => i.name);
+console.log(`Effetto non calcolabile ai gradi inferiori (${noRanks.length}): ${noRanks.join(', ') || 'nessuno'}`);
+const doubts = [...measures].filter(([, m]) => m.doubt).map(([n]) => n);
+console.log(`Inizio del testo da controllare a occhio (${doubts.length}): ${doubts.join(', ') || 'nessuno'}`);

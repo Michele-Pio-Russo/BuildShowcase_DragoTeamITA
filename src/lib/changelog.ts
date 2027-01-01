@@ -10,6 +10,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.12.0',
+    date: '2027-01-01',
+    changes: ['La carta aperta di una mod segue il grado scelto: cambiano i valori, il costo e le stelle.'],
+  },
+  {
     version: '1.11.0',
     date: '2027-01-01',
     changes: [

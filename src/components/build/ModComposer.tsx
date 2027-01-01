@@ -281,7 +281,12 @@ export default function ModComposer({
         <ModDialog label={openedMod.name} onClose={closeOpened} className="max-w-lg">
           <div className="overflow-y-auto p-4 grid sm:grid-cols-2 gap-4">
             <div className="max-w-[15rem] mx-auto w-full">
-              <ModCard name={openedMod.name} mod={openedEntry} atragraph={openedMod.atragraph} />
+              <ModCard
+                name={openedMod.name}
+                mod={openedEntry}
+                rank={openedEntry && rankOf(openedMod, openedEntry)}
+                atragraph={openedMod.atragraph}
+              />
             </div>
             <div className="space-y-4 text-sm">
               <p className="text-slate-100 font-medium">{openedMod.name}</p>
@@ -293,11 +298,6 @@ export default function ModComposer({
                     max={openedEntry.maxRank}
                     onChange={(r) => setMod(opened, { ...openedMod, rank: r })}
                   />
-                  {rankOf(openedMod, openedEntry) < openedEntry.maxRank && (
-                    <p className="mt-1 text-center text-xs text-slate-500">
-                      La carta mostra i valori al grado massimo.
-                    </p>
-                  )}
                 </div>
               )}
               {(openedEntry?.atragraph || openedMod.atragraph) && (

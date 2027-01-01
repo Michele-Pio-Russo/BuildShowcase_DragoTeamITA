@@ -20,15 +20,10 @@ export default function ModTileButton({ note, ...tile }: ComponentProps<typeof M
       {open && (
         <ModDialog label={tile.name} onClose={() => setOpen(false)} className="max-w-xs">
           <div className="overflow-y-auto p-4 space-y-3 text-center text-sm">
-            <ModCard name={tile.name} mod={tile.mod} atragraph={tile.atragraph} />
+            <ModCard name={tile.name} mod={tile.mod} rank={tile.rank} atragraph={tile.atragraph} />
             {tile.mod && tile.rank !== undefined && (
               <p className="text-slate-300">
                 Grado {tile.rank}/{tile.mod.maxRank}
-                {tile.rank < tile.mod.maxRank && (
-                  <span className="block text-xs text-slate-500">
-                    La carta mostra i valori al grado massimo.
-                  </span>
-                )}
               </p>
             )}
             {note && <p className="text-slate-300 break-words">{note}</p>}

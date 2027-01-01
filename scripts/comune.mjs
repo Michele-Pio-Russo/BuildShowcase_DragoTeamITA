@@ -13,8 +13,10 @@ export const slugOf = (name) =>
   name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** Effetto al grado massimo, senza i codici colore del gioco e senza righe ripetute. */
-export function effectOf(item) {
-  const lines = (item.levelStats?.at(-1)?.stats ?? [])
+export const effectOf = (item) => cleanText(item.levelStats?.at(-1)?.stats);
+
+export function cleanText(blocks = []) {
+  const lines = blocks
     .flatMap((s) => s.split(/\\n|\r?\n/))
     .map((s) => s.replace(/<PRE_ATTACK>/g, '[Attack]').replace(/<[A-Z_]+>/g, '').replace(/\s+/g, ' ').trim())
     .filter(Boolean);

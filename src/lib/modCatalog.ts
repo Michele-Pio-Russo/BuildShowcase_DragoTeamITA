@@ -23,6 +23,16 @@ export interface CatalogMod {
   noImage?: boolean;
   /** Effetto al grado massimo, in inglese come nel gioco. */
   effect: string;
+  /** Frase che sulla carta precede l'effetto. */
+  intro?: string;
+  /** Numeri dell'effetto che cambiano con il grado: [posizione, valore al grado 0, al grado 1…] (vedi modRank.ts). */
+  ranks?: [number, ...string[]][];
+  /** [mod nel set, bonus con una sola mod]. */
+  set?: [number, string];
+  /** Cornice diversa da quella normale. */
+  frame?: 'galvanized' | 'archon' | 'amalgam' | 'peculiar' | 'tome';
+  /** Sulla carta, in 360esimi dell'altezza: inizio del testo e centro del costo; poi il colore di fondo. */
+  card?: [number, number, string];
 }
 
 export const MODS = data as unknown as CatalogMod[];
