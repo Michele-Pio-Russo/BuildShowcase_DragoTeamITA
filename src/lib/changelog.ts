@@ -10,10 +10,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.14.1',
+    date: '2027-01-01',
+    changes: [
+      'Su telefono e tablet il menu delle sezioni è una piccola maniglia sul bordo destro: toccala per vedere l’elenco o trascinala per scorrere tra le sezioni.',
+    ],
+  },
+  {
     version: '1.14.0',
     date: '2027-01-01',
     changes: [
-      'Build e loadout hanno un menu delle sezioni: a lato sugli schermi larghi, con il pulsante «Sezioni» sugli altri.',
+      'Build e loadout hanno un menu delle sezioni: a lato sugli schermi larghi, dal bordo destro sugli altri.',
       'Quando scegli la foto profilo la vedi in anteprima e la puoi spostare e ingrandire prima di salvarla.',
       'Toccando il nome di chi ha pubblicato o commentato si apre il suo profilo, con foto ingrandibile, build e loadout.',
     ],
